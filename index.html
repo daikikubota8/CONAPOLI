@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONAPOLI</title>
+<style>
+:root{
+  --bg:#f5f3ef; --card:#fff; --ink:#26211c; --sub:#6f665d; --line:#e4ded5;
+  --red:#c8381f; --red-d:#9f2a15; --green:#2f7d4f; --amber:#d98a0b; --blue:#2a5f9e; --gray:#8a8178;
+  --cream:#fbf6ec;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.6}
+header.top{background:linear-gradient(135deg,#7a1f10,#c8381f 60%,#e0702f);color:#fff;padding:18px 20px 14px}
+header.top .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header.top h1{margin:0;font-size:22px;letter-spacing:.04em}
+header.top small{opacity:.85;display:block;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{background:rgba(255,255,255,.28)}
+.btn.sec{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.sec:hover{background:#f1ece3}
+.btn.add{border:1px dashed var(--red);background:#fff;color:var(--red);margin-top:10px}
+.btn.del{border:1px solid var(--line);background:#fff;color:var(--red);padding:4px 10px;min-height:32px}
+nav.tabs{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:2px;padding:0 10px;-webkit-overflow-scrolling:touch}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:13px 14px;font-size:14px;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button.active{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+nav.tabs .gap{flex:0 0 1px;background:var(--line);margin:8px 6px}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.panel{display:none}
+.panel.active{display:block}
+.notice{background:#fff7e0;border:1px solid #f0d98a;color:#6b5412;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.hero{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;display:grid;grid-template-columns:1fr;gap:6px}
+.hero .badge{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;font-size:12px;width:max-content}
+.hero .brand{font-size:40px;font-weight:800;letter-spacing:.06em;color:var(--red-d);line-height:1.15}
+.hero .tag{font-size:26px;font-weight:800;line-height:1.4;margin-top:4px}
+.hero .catch{font-size:20px;font-weight:800;color:var(--red);letter-spacing:.04em;margin-top:6px}
+.hero .desc{font-size:15px;color:#4a433b}
+.hero .ed{padding:2px 6px}
+.tg-row{display:grid;grid-template-columns:minmax(120px,210px) 1fr minmax(150px,200px);gap:14px;align-items:center;margin:16px 0}
+.tg-row .nm{font-weight:800;font-size:16px}
+.tg-row .bar{height:30px;border-radius:6px;background:#efe9de}
+.tg-row .bar>i{border-radius:6px;background:#17222a}
+.tg-row.hi .bar>i{background:var(--red)}
+.tg-row .val{font-weight:800;font-size:16px;text-align:right;white-space:nowrap}
+.tg-in{display:inline-flex;align-items:center;gap:4px}
+.tg-in input{width:88px;padding:4px 6px;font:inherit;font-weight:800;text-align:right;border:1px solid transparent;border-radius:6px;background:transparent}
+.tg-in input:hover{border-color:var(--line);background:#fffdf8}
+.tg-in input:focus{outline:none;border-color:#e0a850;background:#fff}
+.tg-msg{font-size:18px;font-weight:800;color:var(--red);margin-top:8px}
+@media (max-width:640px){.tg-row{grid-template-columns:1fr;gap:4px}.tg-row .val{text-align:left}}
+@media print{.tg-in input{border:0!important;background:transparent!important;padding:0}}
+.mainc{font-size:22px;font-weight:800;color:var(--red);padding:6px 4px}
+.card h3.mode{color:var(--red);font-size:20px;letter-spacing:.04em;margin-bottom:10px}
+.card .modebody{font-size:16px;line-height:2}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;break-inside:avoid}
+.card h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h3 .no{background:var(--red);color:#fff;border-radius:6px;font-size:12px;padding:0 7px}
+.card.wide{grid-column:1/-1}
+.ed{white-space:pre-wrap;min-height:2.4em;outline:none;border-radius:6px;padding:4px 6px;margin:0 -6px}
+.hero .ed{min-height:0}
+.ed:hover{background:#faf6ee}
+.ed:focus{background:#fff8ea;box-shadow:0 0 0 2px #f0c987}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--sub)}
+.kpi .v{font-size:24px;font-weight:800;line-height:1.3}
+.kpi .s{font-size:11px;color:var(--sub)}
+.kpi.ok .v{color:var(--green)} .kpi.ng .v{color:var(--red)}
+h2.sec{font-size:17px;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--red)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:#f4efe6;text-align:left;padding:8px 8px;white-space:nowrap;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid #f0ebe2;vertical-align:middle}
+td.c{padding:8px;white-space:nowrap}
+td input,td select,td textarea{width:100%;border:1px solid transparent;background:transparent;font:inherit;padding:6px;border-radius:6px;color:inherit}
+td input:hover,td select:hover,td textarea:hover{border-color:var(--line);background:#fffdf8}
+td input:focus,td select:focus,td textarea:focus{outline:none;border-color:#e0a850;background:#fff}
+td textarea{resize:vertical;min-height:34px}
+td input[type=number]{min-width:78px;text-align:right}
+td input[type=date]{min-width:128px}
+tfoot td{background:#faf6ee;font-weight:700}
+.num{text-align:right}
+.st{border-radius:99px!important;font-weight:700;font-size:12.5px!important;padding:5px 8px!important}
+.st.s0{background:#eceae6!important;color:#5f5850}
+.st.s1{background:#dce9f8!important;color:#1f4d86}
+.st.s2{background:#d8f0e0!important;color:#1e6a3f}
+.st.s3{background:#fbdcd6!important;color:#9f2a15}
+.st.s4{background:#fdebc8!important;color:#8a5a06}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.form label{display:block;font-size:12px;color:var(--sub)}
+.form input{width:100%;margin-top:3px;padding:9px 10px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.form input:focus{outline:none;border-color:#e0a850}
+.bar{height:12px;background:#eee7db;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--red);border-radius:99px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.pill.ok{background:#d8f0e0;color:#1e6a3f}.pill.ng{background:#fbdcd6;color:#9f2a15}.pill.na{background:#eceae6;color:#5f5850}
+.heat td{text-align:center;font-weight:700;padding:9px 6px}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.gantt{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;overflow-x:auto}
+.gantt .gr{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:4px 0;min-width:560px}
+.gantt .gl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .gt{position:relative;height:18px;background:repeating-linear-gradient(90deg,#f7f3ec 0,#f7f3ec calc(100%/var(--m) - 1px),#e8e1d4 calc(100%/var(--m) - 1px),#e8e1d4 calc(100%/var(--m)));border-radius:4px}
+.gantt .gb{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--blue)}
+.gantt .gh{font-size:11px;color:var(--sub)}
+.chk td{padding:8px}
+.foot{color:var(--sub);font-size:12px;text-align:center;padding:20px}
+svg text{font-family:inherit}
+
+/* ===== 母体分析 ===== */
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.subnav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:13.5px;cursor:pointer;color:var(--sub);min-height:38px}
+.subnav button.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.sub{display:none}.sub.active{display:block}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#eee7db}
+.stack>span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--sub)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.brow{display:grid;grid-template-columns:minmax(110px,190px) 1fr 100px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.brow .bar{height:14px}
+.t2 td,.t2 th{padding:7px 9px;white-space:nowrap}
+.t2 td.l{white-space:normal}
+.mini{font-size:11.5px;color:var(--sub)}
+.rk{display:inline-block;min-width:22px;text-align:center;border-radius:5px;font-size:11.5px;font-weight:700;padding:0 5px;color:#fff}
+.rk.A{background:#d6457a}.rk.B{background:#5aa332}.rk.C{background:#9a9288}
+.cct{background:#fdebc8;color:#8a5a06;border-radius:5px;font-size:11px;padding:0 6px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 13px;font-size:13px;cursor:pointer;color:var(--sub);min-height:38px}
+.seg button.active{background:#26211c;color:#fff;font-weight:700}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ctrl select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff;min-height:38px}
+.waterfall .brow{grid-template-columns:minmax(130px,230px) 1fr 150px}
+.diff{font-weight:700}
+.diff.p{color:var(--green)}.diff.m{color:var(--red)}
+@media print{.subnav,.ctrl{display:none!important}.stack{height:24px}}
+
+@media (max-width:640px){
+  main{padding:10px}
+  .hero .brand{font-size:30px}
+  .kpi .v{font-size:20px}
+  .btn{padding:10px 12px}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff;font-size:11px}
+  header.top{background:#fff!important;color:#000;padding:0 0 6px;border-bottom:2px solid var(--red)}
+  header.top .toolbar,nav.tabs,.noprint,.btn.add,.btn.del,.notice.np{display:none!important}
+  .panel{display:none!important}
+  .panel.active{display:block!important}
+  main{padding:6px 0;max-width:none}
+  .card,.kpi,.hero,tr,.gantt .gr{break-inside:avoid;page-break-inside:avoid}
+  .tw{overflow:visible;border-radius:0}
+  h2.sec{break-after:avoid}
+  td input,td select,td textarea{border:0!important;background:transparent!important;appearance:none;-webkit-appearance:none;padding:2px}
+  td textarea{resize:none;overflow:visible}
+  .ed{background:none!important;box-shadow:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kpi .v{font-size:18px}
+  .hero .brand{font-size:30px}
+  th,td{padding:3px 4px}
+  td.del-col,th.del-col{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>CONAPOLI</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btnPdf" type="button">📄 開いているページをPDF出力</button>
+      <button class="btn" id="btnExport" type="button">⬇ データ保存(JSON)</button>
+      <button class="btn" id="btnImport" type="button">⬆ 読み込み</button>
+      <button class="btn" id="btnReset" type="button">↺ 初期化</button>
+      <input type="file" id="fileIn" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="concept" class="active" type="button">① コンセプト</button>
+  <button data-tab="napo" type="button">② 母体ブランド分析</button>
+  <span class="gap"></span>
+  <button data-tab="hyp" type="button">仮説検証</button>
+  <button data-tab="sim" type="button">収支シミュレーション</button>
+</nav>
+
+<main>
+<!-- ===== コンセプト ===== -->
+<section class="panel active" id="p-concept">
+  <div class="hero">
+    <span class="badge">NEW CONCEPT / 開発中</span>
+    <div class="brand ed" data-c="name" contenteditable="true"></div>
+    <div class="tag ed" data-c="tagline" contenteditable="true"></div>
+    <div class="catch ed" data-c="catch" contenteditable="true"></div>
+    <div class="desc ed" data-c="desc" contenteditable="true"></div>
+  </div>
+  <div class="grid g4" id="conceptKpi"></div>
+  <h2 class="sec">業態コンセプト</h2>
+  <div class="grid" id="conceptMain"></div>
+  <h2 class="sec">客単価と営業モデル</h2>
+  <div class="grid g2" id="conceptCards"></div>
+  <h2 class="sec">月商目標の構成</h2>
+  <div id="conceptTarget"></div>
+  <p class="hint">文章は直接クリックして編集できます（自動保存）。客単価は「収支シミュレーション」の入力と連動しています。</p>
+</section>
+
+<!-- ===== 母体ブランド分析 ===== -->
+<section class="panel" id="p-napo">
+  <div class="ctrl"><div class="seg" id="brandSeg"><button type="button" data-b="napo" class="active">ナポリマン</button><button type="button" data-b="cona">CONA</button></div></div>
+  <div class="notice np" id="napoNotice"></div>
+  <div class="subnav" id="subnav">
+    <button type="button" data-s="sales" class="active">売上構成</button>
+    <button type="button" data-s="fd">フード×ドリンク</button>
+    <button type="button" data-s="lunch">ランチ</button>
+    <button type="button" data-s="rank">商品ランキング</button>
+    <button type="button" data-s="course">コース</button>
+    <button type="button" data-s="nomi">飲み放題</button>
+    <button type="button" data-s="take">テイクアウト</button>
+    <button type="button" data-s="cmp">ブランド比較</button>
+  </div>
+  <div class="sub active" id="s-sales"></div>
+  <div class="sub" id="s-fd"></div>
+  <div class="sub" id="s-lunch"></div>
+  <div class="sub" id="s-rank"></div>
+  <div class="sub" id="s-course"></div>
+  <div class="sub" id="s-nomi"></div>
+  <div class="sub" id="s-take"></div>
+  <div class="sub" id="s-cmp"></div>
+</section>
+
+<!-- ===== 検証サマリー ===== -->
+<section class="panel" id="p-summary">
+  <h2 class="sec" style="margin-top:0">検証サマリー</h2>
+  <div class="grid g4" id="sumKpi"></div>
+  <h2 class="sec">出店判断（GO / NO-GO）チェック</h2>
+  <div class="tw"><table class="chk">
+    <thead><tr><th>判定項目</th><th class="num">基準値（編集可）</th><th class="num">現在値</th><th>判定</th></tr></thead>
+    <tbody id="gateBody"></tbody>
+  </table></div>
+  <p class="hint">現在値は「メニュー・原価」「収支シミュレーション」「仮説検証」「テスト営業」の入力から自動計算されます。</p>
+  <div id="gateResult" style="margin-top:12px"></div>
+  <h2 class="sec">仮説の進捗</h2>
+  <div class="card" id="sumHyp"></div>
+</section>
+
+<!-- ===== 仮説検証 ===== -->
+<section class="panel" id="p-hyp">
+  <h2 class="sec" style="margin-top:0">仮説検証管理</h2>
+  <div class="grid g4" id="hypKpi"></div>
+  <div style="height:12px"></div>
+  <div id="hypTable"></div>
+</section>
+
+<!-- ===== メニュー・原価 ===== -->
+<section class="panel" id="p-menu">
+  <div class="notice np">※ 初期値はすべて<b>サンプル値（仮）</b>です。実際の見積り・試作原価に置き換えてください。</div><h2 class="sec" style="margin-top:0">メニュー・原価検証</h2>
+  <div class="grid g4" id="menuKpi"></div>
+  <div style="height:12px"></div>
+  <div id="menuTable"></div>
+  <p class="hint">価格・原価は税抜。判定は「個別原価率 ≦ 目標原価率＋許容幅」でOK。看板（集客）商品は原価率が高くても、構成全体の加重原価率で管理します。</p>
+  <div class="noprint"><button class="btn sec" type="button" id="btnSyncF" style="margin-top:8px">加重原価率を収支シミュレーションへ反映</button></div>
+</section>
+
+<!-- ===== 収支シミュレーション ===== -->
+<section class="panel" id="p-sim">
+  <div class="notice np">※ 客単価（ランチ平日1,200円／土日祝1,400円／ディナー2,800円）と60席は資料の値です。回転数・原価率・人件費率・家賃・初期投資などは<b>サンプル値（仮）</b>なので、実際の数字に置き換えてください。</div><h2 class="sec" style="margin-top:0">収支シミュレーション（月次・1店舗）</h2>
+  <div class="card"><div class="form" id="simForm"></div></div>
+  <div style="height:12px"></div>
+  <div class="grid g4" id="simKpi"></div>
+  <h2 class="sec">月次PL（概算）</h2>
+  <div class="tw"><table><thead><tr><th>項目</th><th class="num">金額</th><th class="num">売上比</th></tr></thead><tbody id="simPL"></tbody></table></div>
+  <h2 class="sec">感度分析：月間営業利益（ランチ回転数 × ディナー回転数）</h2>
+  <div class="tw"><table class="heat" id="simHeat"></table></div>
+  <p class="hint">人件費は変動費として概算。実際は固定費性が高いため、低売上時は利益が下振れします。</p>
+</section>
+
+<!-- ===== 競合比較 ===== -->
+<section class="panel" id="p-comp">
+  <h2 class="sec" style="margin-top:0">競合・ベンチマーク比較</h2>
+  <div id="compTable"></div>
+  <h2 class="sec">客単価ポジショニング</h2>
+  <div class="card" id="compChart"></div>
+</section>
+
+<!-- ===== テスト営業 ===== -->
+<section class="panel" id="p-trial">
+  <h2 class="sec" style="margin-top:0">テスト営業・実績ログ</h2>
+  <div class="grid g4" id="trialKpi"></div>
+  <div style="height:12px"></div>
+  <div id="trialTable"></div>
+  <h2 class="sec">日別売上</h2>
+  <div class="card" id="trialChart"></div>
+</section>
+
+<!-- ===== スケジュール ===== -->
+<section class="panel" id="p-plan">
+  <h2 class="sec" style="margin-top:0">開発スケジュール</h2>
+  <div class="grid g4" id="planKpi"></div>
+  <div style="height:12px"></div>
+  <div id="planTable"></div>
+  <h2 class="sec">ガントチャート</h2>
+  <div id="planGantt"></div>
+  <p class="hint">日程は仮置きです。開始日・終了日を編集するとチャートに反映されます。</p>
+</section>
+</main>
+<div class="foot">CONAPOLI ／ 入力内容はこの端末のブラウザに自動保存されます。共有する場合は「データ保存(JSON)」をご利用ください。</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='conapoli_dashboard_v2';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var num=function(v){var n=parseFloat(v);return isFinite(n)?n:0};
+var has=function(v){return v!==''&&v!=null&&isFinite(parseFloat(v))};
+var yen=function(n){return (n<0?'-':'')+'¥'+Math.round(Math.abs(n)).toLocaleString('ja-JP')};
+var man=function(n){return (n<0?'-':'')+(Math.abs(n)/10000).toLocaleString('ja-JP',{maximumFractionDigits:0})+'万円'};
+var pct=function(n,d){return isFinite(n)?n.toFixed(d==null?1:d)+'%':'-'};
+
+/* ---------- 初期データ（仮） ---------- */
+var DEF={
+ concept:{name:'CONAPOLI',tagline:'本格ナポリピザを、もっと手軽に、もっと日常に。',catch:'ALL ¥1,000 ｜ QUALITY × SPEED × EVERYDAY',desc:'住宅街・ビジネス街・商業施設に展開できる\n高品質・リーズナブルなイタリアンバル',
+   main:'高品質なナポリピザを全品1,000円で提供',
+   lunch:'平日：1,200円\n土日祝：1,400円\n食事需要・回転率を重視',
+   dinner:'2,800円\n食事＋イタリアンバル利用\nファミリー需要も獲得',
+   tgt:{lunch:277.6,dinner:666.4,take:195.0},
+   tgtmsg:'ディナー売上が約59%。ランチと店外売上の強化が成長余地。'},
+ sim:{seats:60,days:30,hdays:9,lt:1,dt:1,pl:1200,ph:1400,pd:2800,F:30,L:27,other:15,rent:600000,invest:30000000,targetOP:10},
+ gate:{F:'',OP:10,hyp:70,csat:4.0,payback:36},
+ menu:[],
+ menuTarget:{tol:5},
+ hyp:[
+  {cat:'原価',text:'① ピザ原価・セット構成・ドリンク比率',method:'',kpi:'',result:'',status:0},
+  {cat:'オペ',text:'② オーブン導入費用・焼成時間・時間当たり処理枚数',method:'',kpi:'',result:'',status:0},
+  {cat:'オペ',text:'③ 人員配置・ピーク時オペレーション・人件費率',method:'',kpi:'',result:'',status:0},
+  {cat:'立地',text:'④ 立地別の家賃、投資額、営業利益、投資回収期間',method:'',kpi:'',result:'',status:0},
+  {cat:'収益',text:'⑤ テイクアウト・デリバリーの手数料控除後利益',method:'',kpi:'',result:'',status:0},
+  {cat:'その他',text:'⑥ 60席モデルの検証後、標準店型を確立',method:'',kpi:'',result:'',status:0}
+ ],
+ comp:[],
+ trial:[],
+ plan:[]
+};
+var STAT=['未着手','検証中','達成','未達','ピボット'];
+
+/* ---------- 保存 ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+var S=load();
+function load(){
+  try{var j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object'){var d=clone(DEF);Object.keys(j).forEach(function(k){d[k]=j[k]});d.concept=Object.assign({},DEF.concept,j.concept||{});d.concept.tgt=Object.assign({},DEF.concept.tgt,(j.concept&&j.concept.tgt)||{});return d}}catch(e){}
+  return clone(DEF);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- 汎用テーブルエディタ ---------- */
+function tableEditor(key,cols,addLabel,blank){
+  var h='<div class="tw"><table><thead><tr>'+cols.map(function(c){return '<th'+(c.cls?' class="'+c.cls+'"':'')+(c.w?' style="min-width:'+c.w+'px"':'')+'>'+c.l+'</th>'}).join('')+'<th class="del-col"></th></tr></thead><tbody>';
+  S[key].forEach(function(r,i){
+    h+='<tr>'+cols.map(function(c){
+      if(c.calc){return '<td class="c num" data-calc="'+key+':'+c.f+':'+i+'"></td>'}
+      var v=r[c.f];
+      var a=' data-k="'+key+'" data-i="'+i+'" data-f="'+c.f+'" data-t="'+(c.t||'text')+'"';
+      if(c.t==='select'){return '<td><select class="'+(c.st?'st s'+v:'')+'"'+a+'>'+c.o.map(function(o,oi){return '<option value="'+oi+'"'+(String(v)===String(oi)?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'}
+      if(c.t==='sel'){return '<td><select'+a+'>'+c.o.map(function(o){return '<option'+(v===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></td>'}
+      if(c.t==='area'){return '<td><textarea rows="2"'+a+'>'+esc(v)+'</textarea></td>'}
+      if(c.t==='number'){return '<td><input type="number" step="any" value="'+esc(v)+'"'+a+'></td>'}
+      if(c.t==='date'){return '<td><input type="date" value="'+esc(v)+'"'+a+'></td>'}
+      return '<td><input type="text" value="'+esc(v)+'"'+a+'></td>';
+    }).join('')+'<td class="del-col"><button type="button" class="btn del" data-del="'+key+':'+i+'" aria-label="行を削除">✕</button></td></tr>';
+  });
+  h+='</tbody></table></div><div class="noprint"><button type="button" class="btn add" data-add="'+key+'">＋ '+addLabel+'</button></div>';
+  return h;
+}
+var BLANK={
+  menu:{name:'',cat:'ピザ',price:'',cost:'',qty:'',role:'定番'},
+  hyp:{cat:'顧客',text:'',method:'',kpi:'',result:'',status:0},
+  comp:{name:'',type:'',price:'',pizza:'',place:'',strong:'',weak:'',self:0},
+  trial:{date:'',slot:'ディナー',sales:'',guests:'',groups:'',pizza:'',csat:'',memo:''},
+  plan:{phase:'企画',task:'',owner:'',start:'',end:'',status:0}
+};
+var COLS={
+ hyp:[{f:'cat',l:'区分',t:'sel',o:['顧客','商品','価格','原価','オペ','収益','立地','その他'],w:80},{f:'text',l:'検証項目',t:'area',w:300},{f:'method',l:'検証方法',t:'area',w:190},{f:'kpi',l:'成功基準',t:'area',w:160},{f:'result',l:'結果・実測',t:'area',w:180},{f:'status',l:'ステータス',t:'select',o:STAT,st:1,w:100}],
+ menu:[{f:'name',l:'メニュー名',w:180},{f:'cat',l:'区分',t:'sel',o:['ピザ','パスタ','前菜','アラカルト','デザート','ドリンク','その他'],w:90},{f:'role',l:'役割',t:'sel',o:['看板','定番','限定','利益'],w:80},{f:'price',l:'売価(税抜)',t:'number',cls:'num'},{f:'cost',l:'原価',t:'number',cls:'num'},{f:'qty',l:'想定月出数',t:'number',cls:'num'},{f:'F',l:'原価率',calc:1,cls:'num'},{f:'profit',l:'粗利/個',calc:1,cls:'num'},{f:'mix',l:'売上構成',calc:1,cls:'num'},{f:'judge',l:'判定',calc:1}],
+ comp:[{f:'name',l:'店舗・業態',w:160},{f:'type',l:'業態',w:130},{f:'price',l:'客単価(円)',t:'number',cls:'num'},{f:'pizza',l:'マルゲリータ価格',t:'number',cls:'num'},{f:'place',l:'立地',w:120},{f:'strong',l:'強み',t:'area',w:180},{f:'weak',l:'弱み',t:'area',w:160}],
+ trial:[{f:'date',l:'日付',t:'date'},{f:'slot',l:'時間帯',t:'sel',o:['ランチ','ディナー','終日'],w:90},{f:'sales',l:'売上(円)',t:'number',cls:'num'},{f:'guests',l:'客数',t:'number',cls:'num'},{f:'groups',l:'組数',t:'number',cls:'num'},{f:'pizza',l:'ピザ出数',t:'number',cls:'num'},{f:'ap',l:'客単価',calc:1,cls:'num'},{f:'csat',l:'満足度(1-5)',t:'number',cls:'num'},{f:'memo',l:'メモ',t:'area',w:200}],
+ plan:[{f:'phase',l:'フェーズ',t:'sel',o:['企画','開発','検証','物件','判断','出店'],w:90},{f:'task',l:'タスク',t:'area',w:260},{f:'owner',l:'担当',w:100},{f:'start',l:'開始',t:'date'},{f:'end',l:'終了',t:'date'},{f:'status',l:'ステータス',t:'select',o:['未着手','進行中','完了','遅延','中止'],st:1,w:100}]
+};
+
+/* ---------- 描画：構造（入力部） ---------- */
+function renderConcept(){
+  var C=S.concept;
+  $$('[data-c]').forEach(function(el){el.textContent=C[el.getAttribute('data-c')]||''});
+  $('#conceptMain').innerHTML='<div class="card"><div class="mainc ed" contenteditable="true" data-c="main">'+esc(C.main)+'</div></div>';
+  buildTarget();
+  $('#conceptCards').innerHTML=
+    '<div class="card"><h3 class="mode">LUNCH</h3><div class="modebody ed" contenteditable="true" data-c="lunch">'+esc(C.lunch)+'</div></div>'+
+    '<div class="card"><h3 class="mode">DINNER</h3><div class="modebody ed" contenteditable="true" data-c="dinner">'+esc(C.dinner)+'</div></div>';
+}
+function renderTarget(){
+  var T=S.concept.tgt,rows=[['lunch','ランチ'],['dinner','ディナー'],['take','テイクアウト・デリバリー']];
+  var tot=rows.reduce(function(a,r){return a+num(T[r[0]])},0),mx=Math.max.apply(null,rows.map(function(r){return num(T[r[0]])}).concat([1]));
+  var top=rows.slice().sort(function(a,b){return num(T[b[0]])-num(T[a[0]])})[0][0];
+  $('#tgtTotal').textContent=tot.toLocaleString('ja-JP',{maximumFractionDigits:1})+'万円';
+  rows.forEach(function(r){var v=num(T[r[0]]);$('#tgtBar-'+r[0]).style.width=(v/mx*100)+'%';$('#tgtPct-'+r[0]).textContent='（'+(tot>0?(v/tot*100).toFixed(1):'0.0')+'%）';$('#tgtRow-'+r[0]).classList.toggle('hi',r[0]===top)});
+}
+function buildTarget(){
+  var T=S.concept.tgt,rows=[['lunch','ランチ'],['dinner','ディナー'],['take','テイクアウト・デリバリー']];
+  $('#conceptTarget').innerHTML='<div class="card"><div class="grid g4" style="margin-bottom:6px">'+kpi('月商目標（合計）','<span id="tgtTotal"></span>','ランチ＋ディナー＋テイクアウト・デリバリー')+'</div>'+
+   rows.map(function(r){return '<div class="tg-row" id="tgtRow-'+r[0]+'"><span class="nm">'+r[1]+'</span><div class="bar"><i id="tgtBar-'+r[0]+'" style="display:block;height:100%"></i></div><span class="val"><span class="tg-in"><input type="number" step="any" inputmode="decimal" data-tgt="'+r[0]+'" value="'+esc(T[r[0]])+'" aria-label="'+r[1]+'の月商目標（万円）">万円</span><span id="tgtPct-'+r[0]+'"></span></span></div>'}).join('')+
+   '<div class="tg-msg ed" contenteditable="true" data-c="tgtmsg"></div></div>';
+  $('[data-c="tgtmsg"]',$('#conceptTarget')).textContent=S.concept.tgtmsg||'';
+  renderTarget();
+}
+function renderForms(){
+  var f=[['seats','席数(席)'],['days','月営業日数(日)'],['hdays','うち土日祝(日)'],['lt','ランチ回転数(回/日)'],['dt','ディナー回転数(回/日)'],['pl','ランチ客単価・平日(円)'],['ph','ランチ客単価・土日祝(円)'],['pd','ディナー客単価(円)'],['F','原価率(%)'],['L','人件費率(%)'],['other','その他経費率(%)'],['rent','月額家賃(円)'],['invest','初期投資(円)'],['targetOP','目標営業利益率(%)']];
+  $('#simForm').innerHTML=f.map(function(x){return '<label>'+x[1]+'<input type="number" step="any" inputmode="decimal" data-sim="'+x[0]+'" value="'+esc(S.sim[x[0]])+'"></label>'}).join('');
+  $('#hypTable').innerHTML=tableEditor('hyp',COLS.hyp,'仮説を追加');
+  $('#menuTable').innerHTML=tableEditor('menu',COLS.menu,'メニューを追加');
+  $('#compTable').innerHTML=tableEditor('comp',COLS.comp,'競合を追加');
+  $('#trialTable').innerHTML=tableEditor('trial',COLS.trial,'実績を追加');
+  $('#planTable').innerHTML=tableEditor('plan',COLS.plan,'タスクを追加');
+}
+
+/* ---------- 計算 ---------- */
+function menuCalc(){
+  var rev=0,cost=0,rows=[];
+  S.menu.forEach(function(m){var r=num(m.price)*num(m.qty),c=num(m.cost)*num(m.qty);rev+=r;cost+=c;rows.push({rev:r})});
+  var wF=rev>0?cost/rev*100:NaN, tF=num(S.sim.F), tol=num(S.menuTarget.tol);
+  return {rev:rev,cost:cost,wF:wF,tF:tF,tol:tol,rows:rows};
+}
+function simCalc(){
+  var s=S.sim,seats=num(s.seats),days=num(s.days),hd=Math.min(num(s.hdays),days),wd=Math.max(days-hd,0);
+  var lunch=seats*num(s.lt)*(wd*num(s.pl)+hd*num(s.ph)),dinner=seats*num(s.dt)*days*num(s.pd),sales=lunch+dinner;
+  var guests=seats*(num(s.lt)+num(s.dt))*days;
+  var cost=sales*num(s.F)/100,labor=sales*num(s.L)/100,other=sales*num(s.other)/100,rent=num(s.rent);
+  var op=sales-cost-labor-other-rent, vr=(num(s.F)+num(s.L)+num(s.other))/100;
+  var bep=(1-vr)>0?rent/(1-vr):NaN;
+  var rentR=sales>0?rent/sales*100:NaN;
+  return {sales:sales,lunch:lunch,dinner:dinner,guests:guests,avg:guests>0?sales/guests:0,cost:cost,labor:labor,other:other,rent:rent,op:op,opr:sales>0?op/sales*100:NaN,bep:bep,pay:op>0?num(s.invest)/op:NaN,rentR:rentR};
+}
+function simSales(lt,dt){var s=S.sim,seats=num(s.seats),days=num(s.days),hd=Math.min(num(s.hdays),days),wd=Math.max(days-hd,0);return seats*lt*(wd*num(s.pl)+hd*num(s.ph))+seats*dt*days*num(s.pd)}
+function trialCalc(){
+  var t=S.trial,sales=0,guests=0,cs=0,cn=0;
+  t.forEach(function(r){sales+=num(r.sales);guests+=num(r.guests);if(has(r.csat)){cs+=num(r.csat);cn++}});
+  return {n:t.length,sales:sales,guests:guests,ap:guests>0?sales/guests:NaN,csat:cn>0?cs/cn:NaN};
+}
+function hypCalc(){
+  var c=[0,0,0,0,0];S.hyp.forEach(function(h){c[+h.status||0]++});
+  var judged=c[2]+c[3]+c[4];
+  return {c:c,n:S.hyp.length,done:c[2],rate:S.hyp.length?c[2]/S.hyp.length*100:NaN};
+}
+
+/* ---------- 描画：出力部 ---------- */
+function kpi(l,v,s,cls){return '<div class="kpi '+(cls||'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+(s||'&nbsp;')+'</div></div>'}
+function refresh(){
+  var m=menuCalc(),sm=simCalc(),tr=trialCalc(),hy=hypCalc();
+
+  /* コンセプト KPI */
+  $('#conceptKpi').innerHTML=
+    kpi('ピザ価格','全品 ¥1,000','業態コンセプト')+
+    kpi('ランチ客単価（平日）',yen(num(S.sim.pl)),'収支シミュレーション連動')+
+    kpi('ランチ客単価（土日祝）',yen(num(S.sim.ph)),'収支シミュレーション連動')+
+    kpi('ディナー客単価',yen(num(S.sim.pd)),'収支シミュレーション連動');
+
+  /* メニュー */
+  var rows=S.menu;
+  $$('[data-calc^="menu:"]').forEach(function(td){
+    var p=td.getAttribute('data-calc').split(':'),i=+p[2],r=rows[i],f=p[1];
+    var price=num(r.price),cost=num(r.cost),F=price>0?cost/price*100:NaN;
+    if(f==='F'){td.textContent=pct(F)}
+    if(f==='profit'){td.textContent=yen(price-cost)}
+    if(f==='mix'){td.textContent=m.rev>0?pct(m.rows[i].rev/m.rev*100):'-'}
+    if(f==='judge'){
+      if(!price){td.innerHTML='<span class="pill na">未入力</span>'}
+      else if(F<=m.tF+m.tol){td.innerHTML='<span class="pill ok">OK</span>'}
+      else{td.innerHTML='<span class="pill ng">高め</span>'}
+    }
+  });
+  var catS={};S.menu.forEach(function(r){var k=r.cat||'その他';catS[k]=(catS[k]||0)+num(r.price)*num(r.qty)});
+  var catTxt=Object.keys(catS).map(function(k){return k+' '+(m.rev>0?(catS[k]/m.rev*100).toFixed(0):0)+'%'}).join('／');
+  $('#menuKpi').innerHTML=
+    kpi('加重平均 原価率',pct(m.wF),'目標 '+pct(m.tF,0)+'（許容+'+m.tol+'pt）',isFinite(m.wF)?(m.wF<=m.tF?'ok':'ng'):'')+
+    kpi('想定 月間売上（メニュー計）',man(m.rev),yen(m.rev))+
+    kpi('想定 月間粗利',man(m.rev-m.cost),pct(m.rev>0?(m.rev-m.cost)/m.rev*100:NaN)+' ')+
+    kpi('売上構成（区分別）','<span style="font-size:13px;font-weight:600">'+(catTxt||'-')+'</span>','');
+
+  /* シミュレーション */
+  $('#simKpi').innerHTML=
+    kpi('月商',man(sm.sales),yen(sm.sales))+
+    kpi('月間営業利益',man(sm.op),pct(sm.opr)+'（目標 '+pct(num(S.sim.targetOP),0)+'）',sm.opr>=num(S.sim.targetOP)?'ok':'ng')+
+    kpi('損益分岐点 売上',isFinite(sm.bep)?man(sm.bep):'-','月商比 '+(isFinite(sm.bep)&&sm.sales>0?pct(sm.bep/sm.sales*100,0):'-'))+
+    kpi('投資回収期間',isFinite(sm.pay)?sm.pay.toFixed(1)+'ヶ月':'-','初期投資 '+man(num(S.sim.invest)));
+  var pl=[['売上',sm.sales],['　うちランチ',sm.lunch],['　うちディナー',sm.dinner],['原価（F）',sm.cost],['人件費（L）',sm.labor],['家賃（R）',sm.rent],['その他経費',sm.other],['営業利益',sm.op]];
+  $('#simPL').innerHTML=pl.map(function(r,i){return '<tr'+(r[0]==='売上'||r[0]==='営業利益'?' style="font-weight:700;background:#faf6ee"':'')+'><td class="c">'+r[0]+'</td><td class="c num">'+yen(r[1])+'</td><td class="c num">'+(sm.sales>0?pct(r[1]/sm.sales*100):'-')+'</td></tr>'}).join('')+
+    '<tr><td class="c">家賃比率（R率）</td><td class="c num">-</td><td class="c num">'+pct(sm.rentR)+'</td></tr>';
+  var turns=[0.5,1,1.5,2],dts=[0.5,1,1.5,2];
+  var head='<thead><tr><th>ランチ回転数＼ディナー回転数</th>'+dts.map(function(p){return '<th class="num">'+p+'回転</th>'}).join('')+'</tr></thead><tbody>';
+  var body=turns.map(function(t){return '<tr><td class="c" style="font-weight:700">ランチ '+t+'回転</td>'+dts.map(function(d){
+    var s=simSales(t,d),vr=(num(S.sim.F)+num(S.sim.L)+num(S.sim.other))/100,op=s*(1-vr)-num(S.sim.rent),r=s>0?op/s*100:0;
+    var bg=op<0?'#fbdcd6':(r>=num(S.sim.targetOP)?'#d8f0e0':'#fdebc8');
+    return '<td style="background:'+bg+'">'+man(op)+'<div style="font-size:11px;font-weight:400">'+pct(r,0)+'</div></td>'}).join('')+'</tr>'}).join('');
+  $('#simHeat').innerHTML=head+body+'</tbody>';
+
+  /* 仮説 */
+  $('#hypKpi').innerHTML=
+    kpi('仮説数',hy.n+'件','')+
+    kpi('達成',hy.c[2]+'件','達成率 '+pct(hy.rate,0),'ok')+
+    kpi('検証中',hy.c[1]+'件','未着手 '+hy.c[0]+'件')+
+    kpi('未達 / ピボット',hy.c[3]+' / '+hy.c[4],'要対応',hy.c[3]>0?'ng':'');
+  $('#sumHyp').innerHTML=['未着手','検証中','達成','未達','ピボット'].map(function(n,i){
+    var w=hy.n?hy.c[i]/hy.n*100:0,col=['#8a8178','#2a5f9e','#2f7d4f','#c8381f','#d98a0b'][i];
+    return '<div style="display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center;margin:6px 0"><span style="font-size:13px">'+n+'</span><div class="bar"><i style="width:'+w+'%;background:'+col+'"></i></div><span class="num" style="font-size:13px">'+hy.c[i]+'</span></div>'}).join('');
+
+  /* 競合 */
+  var cs=S.comp.filter(function(c){return has(c.price)});
+  var mx=Math.max.apply(null,cs.map(function(c){return num(c.price)}).concat([1]));
+  $('#compChart').innerHTML=cs.length?cs.map(function(c){
+    var w=num(c.price)/mx*100;
+    return '<div style="display:grid;grid-template-columns:minmax(90px,170px) 1fr 80px;gap:10px;align-items:center;margin:8px 0"><span style="font-size:13px">'+esc(c.name)+'</span><div class="bar" style="height:16px"><i style="width:'+w+'%;background:'+(c.self?'#c8381f':'#2a5f9e')+'"></i></div><span class="num" style="font-size:13px">'+yen(num(c.price))+'</span></div>'}).join(''):'<span class="hint">客単価が入力されると表示されます。</span>';
+
+  /* テスト営業 */
+  $$('[data-calc^="trial:"]').forEach(function(td){var i=+td.getAttribute('data-calc').split(':')[2],r=S.trial[i];td.textContent=num(r.guests)>0?yen(num(r.sales)/num(r.guests)):'-'});
+  $('#trialKpi').innerHTML=
+    kpi('実施日数（記録）',tr.n+'件','')+
+    kpi('累計売上',tr.n?man(tr.sales):'-',tr.n?yen(tr.sales):'')+
+    kpi('平均客単価',isFinite(tr.ap)?yen(tr.ap):'-','目標 '+yen(sm.avg),isFinite(tr.ap)?(tr.ap>=sm.avg?'ok':'ng'):'')+
+    kpi('平均満足度',isFinite(tr.csat)?tr.csat.toFixed(2):'-','基準 '+S.gate.csat+' 以上',isFinite(tr.csat)?(tr.csat>=num(S.gate.csat)?'ok':'ng'):'');
+  var td=S.trial.filter(function(r){return has(r.sales)});
+  if(!td.length){$('#trialChart').innerHTML='<span class="hint">売上が入力されると日別チャートが表示されます。</span>'}
+  else{
+    var mxs=Math.max.apply(null,td.map(function(r){return num(r.sales)})),W=Math.max(320,td.length*54),H=170;
+    var bars=td.map(function(r,i){var h=num(r.sales)/mxs*(H-50),x=i*54+10;
+      return '<rect x="'+x+'" y="'+(H-30-h)+'" width="34" height="'+h+'" rx="4" fill="#c8381f"/><text x="'+(x+17)+'" y="'+(H-32-h)+'" font-size="10" text-anchor="middle" fill="#26211c">'+Math.round(num(r.sales)/1000)+'k</text><text x="'+(x+17)+'" y="'+(H-14)+'" font-size="10" text-anchor="middle" fill="#6f665d">'+esc((r.date||'').slice(5)||(i+1))+'</text>'}).join('');
+    $('#trialChart').innerHTML='<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="日別売上">'+bars+'</svg></div>';
+  }
+
+  /* スケジュール */
+  var pc=[0,0,0,0,0];S.plan.forEach(function(p){pc[+p.status||0]++});
+  var pdone=S.plan.length?pc[2]/S.plan.length*100:NaN;
+  $('#planKpi').innerHTML=kpi('タスク数',S.plan.length+'件','')+kpi('完了',pc[2]+'件','進捗 '+pct(pdone,0),'ok')+kpi('進行中',pc[1]+'件','未着手 '+pc[0]+'件')+kpi('遅延',pc[3]+'件','',pc[3]>0?'ng':'');
+  renderGantt();
+
+  /* ゲート判定 */
+  renderGate(m,sm,tr,hy);
+  $('#sumKpi').innerHTML=
+    kpi('加重原価率',pct(m.wF),'目標 '+pct(m.tF,0),isFinite(m.wF)?(m.wF<=m.tF?'ok':'ng'):'')+
+    kpi('想定営業利益率',pct(sm.opr),'目標 '+pct(num(S.sim.targetOP),0),sm.opr>=num(S.sim.targetOP)?'ok':'ng')+
+    kpi('仮説達成率',pct(hy.rate,0),hy.done+' / '+hy.n+' 件')+
+    kpi('スケジュール進捗',pct(pdone,0),pc[2]+' / '+S.plan.length+' 件');
+}
+function renderGantt(){
+  var ds=S.plan.filter(function(p){return p.start&&p.end});
+  if(!ds.length){$('#planGantt').innerHTML='<div class="gantt"><span class="hint">開始日・終了日を入力するとガントチャートが表示されます。</span></div>';return}
+  var mn=new Date(Math.min.apply(null,ds.map(function(p){return new Date(p.start)}))),mxd=new Date(Math.max.apply(null,ds.map(function(p){return new Date(p.end)})));
+  mn=new Date(mn.getFullYear(),mn.getMonth(),1);var mxm=new Date(mxd.getFullYear(),mxd.getMonth()+1,1);
+  var tot=mxm-mn,months=(mxm.getFullYear()-mn.getFullYear())*12+mxm.getMonth()-mn.getMonth();
+  var cols=['#2a5f9e','#2a5f9e','#2f7d4f','#c8381f','#8a8178'];
+  var hd='<div class="gr"><span></span><div style="display:grid;grid-template-columns:repeat('+months+',1fr)">';
+  for(var i=0;i<months;i++){var d=new Date(mn.getFullYear(),mn.getMonth()+i,1);hd+='<span class="gh">'+(d.getMonth()+1)+'月</span>'}
+  hd+='</div></div>';
+  $('#planGantt').innerHTML='<div class="gantt" style="--m:'+months+'">'+hd+ds.map(function(p){
+    var l=(new Date(p.start)-mn)/tot*100,w=Math.max(1.5,(new Date(p.end)-new Date(p.start))/tot*100);
+    return '<div class="gr"><span class="gl" title="'+esc(p.task)+'">'+esc(p.phase)+'｜'+esc(p.task)+'</span><div class="gt"><div class="gb" style="left:'+l+'%;width:'+w+'%;background:'+cols[+p.status||0]+'"></div></div></div>'}).join('')+'</div>';
+}
+function renderGate(m,sm,tr,hy){
+  var g=S.gate,rows=[
+   {l:'加重原価率（%以下）',k:'F',cur:m.wF,fmt:function(v){return pct(v)},ok:function(c,t){return c<=t},def:m.tF,auto:true},
+   {l:'営業利益率（%以上）',k:'OP',cur:sm.opr,fmt:function(v){return pct(v)},ok:function(c,t){return c>=t}},
+   {l:'仮説達成率（%以上）',k:'hyp',cur:hy.rate,fmt:function(v){return pct(v,0)},ok:function(c,t){return c>=t}},
+   {l:'テスト営業 満足度（以上）',k:'csat',cur:tr.csat,fmt:function(v){return v.toFixed(2)},ok:function(c,t){return c>=t}},
+   {l:'投資回収期間（ヶ月以内）',k:'payback',cur:sm.pay,fmt:function(v){return v.toFixed(1)+'ヶ月'},ok:function(c,t){return c<=t}}
+  ];
+  var okN=0,ngN=0,naN=0;
+  var focus=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-gate');
+  var html=rows.map(function(r){
+    var t=r.k==='F'&&!has(g.F)?r.def:num(g[r.k]);
+    var valid=isFinite(r.cur)&&!(r.k==='csat'&&!tr.n)&&!(r.k==='hyp'&&!hy.n);
+    var res=valid?r.ok(r.cur,t):null;
+    if(res===true)okN++;else if(res===false)ngN++;else naN++;
+    return '<tr><td class="c">'+r.l+'</td><td><input type="number" step="any" data-gate="'+r.k+'" value="'+esc(r.k==='F'&&!has(g.F)?'':g[r.k])+'" placeholder="'+(r.k==='F'?'目標原価率を使用 ('+m.tF+')':'')+'"></td><td class="c num">'+(valid?r.fmt(r.cur):'データなし')+'</td><td class="c">'+(res===null?'<span class="pill na">未判定</span>':res?'<span class="pill ok">クリア</span>':'<span class="pill ng">未達</span>')+'</td></tr>';
+  }).join('');
+  var body=$('#gateBody');
+  if(!focus){body.innerHTML=html}
+  else{ // 入力中は再描画せず判定表示のみ更新
+    $$('tr',body).forEach(function(tr,i){var tds=tr.children;var r=rows[i];var t=r.k==='F'&&!has(g.F)?r.def:num(g[r.k]);var valid=isFinite(r.cur)&&!(r.k==='csat'&&!tr_n())&&!(r.k==='hyp'&&!hy.n);var res=valid?r.ok(r.cur,t):null;tds[3].innerHTML=res===null?'<span class="pill na">未判定</span>':res?'<span class="pill ok">クリア</span>':'<span class="pill ng">未達</span>'});
+  }
+  function tr_n(){return S.trial.length}
+  var msg=ngN===0&&naN===0?['ok','全項目クリア：出店・展開の判断材料が揃っています。']:ngN>0?['ng','未達項目が '+ngN+' 件あります。要因を特定し、メニュー・価格・立地の見直しを検討してください。']:['na','データ未入力の項目が '+naN+' 件あります（クリア '+okN+' 件）。'];
+  $('#gateResult').innerHTML='<div class="card" style="border-left:6px solid '+(msg[0]==='ok'?'#2f7d4f':msg[0]==='ng'?'#c8381f':'#8a8178')+'"><b>総合判定：</b>クリア '+okN+' ／ 未達 '+ngN+' ／ 未判定 '+naN+'<br>'+msg[1]+'</div>';
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-c')){S.concept[t.getAttribute('data-c')]=t.innerText.replace(/\n$/,'');save();if(t.getAttribute('data-c')==='name'){document.title=S.concept.name}return}
+  if(t.hasAttribute('data-tgt')){S.concept.tgt[t.getAttribute('data-tgt')]=t.value;save();renderTarget();return}
+  if(t.hasAttribute('data-sim')){S.sim[t.getAttribute('data-sim')]=t.value;save();refresh();return}
+  if(t.hasAttribute('data-gate')){S.gate[t.getAttribute('data-gate')]=t.value;save();refresh();return}
+  if(t.hasAttribute('data-k')){
+    var k=t.getAttribute('data-k'),i=+t.getAttribute('data-i'),f=t.getAttribute('data-f'),ty=t.getAttribute('data-t');
+    S[k][i][f]=(ty==='select')?+t.value:t.value;
+    if(ty==='select'&&t.classList.contains('st')){t.className='st s'+t.value}
+    save();refresh();
+  }
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-add')){var k=b.getAttribute('data-add');S[k].push(clone(BLANK[k]));save();renderForms();refresh();return}
+  if(b.hasAttribute('data-del')){var p=b.getAttribute('data-del').split(':');S[p[0]].splice(+p[1],1);save();renderForms();refresh();return}
+});
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-tab]');if(!b)return;
+  $$('#tabs button').forEach(function(x){x.classList.toggle('active',x===b)});
+  $$('.panel').forEach(function(p){p.classList.toggle('active',p.id==='p-'+b.getAttribute('data-tab'))});
+  window.scrollTo({top:0});
+});
+$('#btnPdf').addEventListener('click',function(){
+  var a=$('#tabs button.active');var old=document.title;
+  document.title=S.concept.name+'_'+a.textContent.replace(/[①②\s]/g,'');
+  window.print();setTimeout(function(){document.title=old},500);
+});
+$('#btnSyncF').addEventListener('click',function(){
+  var m=menuCalc();if(!isFinite(m.wF)){alert('メニューの売価・出数を入力してください。');return}
+  S.sim.F=Math.round(m.wF*10)/10;save();renderForms();refresh();
+  alert('収支シミュレーションの原価率を '+S.sim.F+'% に更新しました。');
+});
+$('#btnExport').addEventListener('click',function(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CONAPOLI_dashboard_data.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('#btnImport').addEventListener('click',function(){$('#fileIn').click()});
+$('#fileIn').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var j=JSON.parse(r.result);S=Object.assign(clone(DEF),j);save();renderAll();alert('読み込みました。')}catch(x){alert('読み込めませんでした。JSONファイルを確認してください。')}};
+  r.readAsText(f);e.target.value='';
+});
+$('#btnReset').addEventListener('click',function(){
+  if(confirm('入力内容をすべて初期状態に戻します。よろしいですか？')){S=clone(DEF);save();renderAll()}
+});
+
+function renderAll(){renderConcept();renderForms();refresh();document.title=(S.concept.name||'CONAPOLI')}
+renderAll();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var ND={"napo": {"name": "ナポリマン", "store": "ナポリマン あざみ野店", "foods": [{"name": "ナポリマンパスタ", "cat": "パスタ", "lq": 697, "ls": 634270.0, "dq": 254, "ds": 223520.0}, {"name": "マルゲリータ", "cat": "ピザ", "lq": 344, "ls": 250432.0, "dq": 357, "ds": 249900.0}, {"name": "イカと大葉の炙り明太子パスタ", "cat": "パスタ", "lq": 251, "ls": 206573.0, "dq": 104, "ds": 83759.0}, {"name": "セット）B（サラダ＋ドリンク付）", "cat": "ランチセット", "lq": 747, "ls": 203931.0, "dq": 0, "ds": 0}, {"name": "牛すじのデミグラスグラタンパスタ", "cat": "パスタ", "lq": 181, "ls": 197471.0, "dq": 83, "ds": 89640.0}, {"name": "セット）A（ドリンク付）", "cat": "ランチセット", "lq": 964, "ls": 175448.0, "dq": 0, "ds": 0}, {"name": "渡り蟹とズッキーニのトマトクリームパスタ", "cat": "パスタ", "lq": 199, "ls": 163976.0, "dq": 81, "ds": 74556.0}, {"name": "明太子と大葉のグラタンパスタ", "cat": "パスタ", "lq": 142, "ls": 154922.0, "dq": 58, "ds": 62640.0}, {"name": "ナポリマンピザ", "cat": "ピザ", "lq": 109, "ls": 148676.0, "dq": 244, "ds": 341600.0}, {"name": "牡蠣とほうれん草のグラタンパスタ", "cat": "パスタ", "lq": 117, "ls": 127647.0, "dq": 33, "ds": 35640.0}, {"name": "しらすとカラスミのペペロンチーノ", "cat": "パスタ", "lq": 148, "ls": 121804.0, "dq": 121, "ds": 97747.0}, {"name": "窯焼きハンバーグ", "cat": "肉料理", "lq": 108, "ls": 98280.0, "dq": 33, "ds": 32340.0}, {"name": "クワトロフォルマッジ", "cat": "ピザ", "lq": 79, "ls": 79000.0, "dq": 89, "ds": 89000.0}, {"name": "三元豚のトンテキ＆ライスセット 150g", "cat": "肉料理", "lq": 75, "ls": 69000.0, "dq": 0, "ds": 0}, {"name": "バジル＆マスカルポーネ", "cat": "ピザ", "lq": 64, "ls": 58240.0, "dq": 86, "ds": 77400.0}, {"name": "カレーグラタンパスタ", "cat": "パスタ", "lq": 55, "ls": 55000.0, "dq": 0, "ds": 0}, {"name": "セット）C（サラダ＋トリュフバターパン＋ドリンク付）", "cat": "ランチセット", "lq": 151, "ls": 54964.0, "dq": 0, "ds": 0}, {"name": "魚介のクリームドリア", "cat": "ドリア・リゾット・ご飯", "lq": 60, "ls": 54600.0, "dq": 18, "ds": 17640.0}, {"name": "しらすガーリック", "cat": "ピザ", "lq": 65, "ls": 53235.0, "dq": 78, "ds": 62400.0}, {"name": "てりやきチキン", "cat": "ピザ", "lq": 63, "ls": 51597.0, "dq": 81, "ds": 64800.0}, {"name": "サーモン＆クリーム", "cat": "ピザ", "lq": 48, "ls": 43680.0, "dq": 47, "ds": 47000.0}, {"name": "三元豚のトンテキ＆ライスセット 225g", "cat": "肉料理", "lq": 25, "ls": 28800.0, "dq": 0, "ds": 0}, {"name": "ジェノベーゼ", "cat": "ピザ", "lq": 30, "ls": 27300.0, "dq": 66, "ds": 59400.0}, {"name": "セット）A（サラダ付）", "cat": "ランチセット", "lq": 145, "ls": 26390.0, "dq": 0, "ds": 0}, {"name": "三元豚のトンテキ＆ライスセット 300g", "cat": "肉料理", "lq": 11, "ls": 15367.0, "dq": 0, "ds": 0}, {"name": "単品ご飯", "cat": "ドリア・リゾット・ご飯", "lq": 4, "ls": 800.0, "dq": 0, "ds": 0}, {"name": "フライドポテト", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 391, "ds": 226780.0}, {"name": "生ハム３種盛り合わせ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 193, "ds": 189140.0}, {"name": "柚子香るサーモンのカルパッチョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 167, "ds": 163660.0}, {"name": "ナポリマンサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 199, "ds": 135320.0}, {"name": "生サーモンのレアフライ", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 125, "ds": 122500.0}, {"name": "明太子としらすのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 127, "ds": 122310.0}, {"name": "カマンベールとミニトマトのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 75, "ds": 120000.0}, {"name": "ブッラータチーズのカプレーゼ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 84, "ds": 107520.0}, {"name": "アンガス牛のハラミステーキのグリル", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 67, "ds": 99160.0}, {"name": "シーザーサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 133, "ds": 90440.0}, {"name": "クリスピーチキン", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 147, "ds": 88200.0}, {"name": "ごぼうのチーズフリット", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 143, "ds": 82940.0}, {"name": "生ハムとキノコのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 88, "ds": 81540.0}, {"name": "贅沢トリュフオムレツ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 82, "ds": 80360.0}, {"name": "生ハム＆サラミの5種盛り合わせ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 56, "ds": 71680.0}, {"name": "生ハムと半熟卵のチーズリゾット", "cat": "ドリア・リゾット・ご飯", "lq": 0, "ls": 0, "dq": 68, "ds": 66640.0}, {"name": "アンチョビ枝豆", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 133, "ds": 63840.0}, {"name": "しらすとアンチョビキャベツのソテー", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 114, "ds": 62700.0}, {"name": "アサリとムール貝の白ワイン蒸し", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 88, "ds": 57640.0}, {"name": "ズワイ蟹のクリームコロッケ", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 104, "ds": 57200.0}, {"name": "レバーペースト", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 97, "ds": 56260.0}, {"name": "自家製ピクルス", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 117, "ds": 56160.0}, {"name": "ハモンセラーノ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 95, "ds": 55100.0}, {"name": "2種のソーセージのオーブン焼き", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 80, "ds": 54400.0}, {"name": "スペアリブ", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 40, "ds": 51200.0}, {"name": "チーズの3種盛り合わせ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 72, "ds": 48960.0}, {"name": "さつま芋のハニーマスカルポーネ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 89, "ds": 48950.0}, {"name": "いちじくバターサンド", "cat": "デザート", "lq": 0, "ls": 0, "dq": 75, "ds": 43500.0}, {"name": "メキシカン", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 53, "ds": 42400.0}, {"name": "激辛チョリソーとハラペーニョのサルサ風", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 67, "ds": 38860.0}, {"name": "バケット", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 114, "ds": 34200.0}, {"name": "ポテトサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 50, "ds": 29000.0}, {"name": "ガーリックチョリソー", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 36, "ds": 28800.0}, {"name": "冷やしトマト", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 52, "ds": 28600.0}, {"name": "パンチェッタ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 48, "ds": 27840.0}, {"name": "トリュフ＆マッシュルーム", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 18, "ds": 27000.0}, {"name": "ポルチーニ大根", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 53, "ds": 25440.0}, {"name": "カレーナポリマンパスタ", "cat": "パスタ", "lq": 0, "ls": 0, "dq": 26, "ds": 24180.0}, {"name": "チーズリゾットカレー", "cat": "ドリア・リゾット・ご飯", "lq": 0, "ls": 0, "dq": 23, "ds": 22540.0}, {"name": "マリナーラ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 34, "ds": 20400.0}, {"name": "たっぷりシーフード", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 16, "ds": 19200.0}, {"name": "ミックスナッツ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 36, "ds": 17280.0}, {"name": "プレズント", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 9, "ds": 5220.0}, {"name": "トリュフバターとホテルブレッド", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 13, "ds": 4498.0}, {"name": "トリュフバター", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 21, "ds": 3150.0}], "drinks": [{"name": "生ビール", "cat": "ビール", "price": 550.0, "qty": 703, "sales": 386650.0}, {"name": "本日のグラスワイン", "cat": "ワイン", "price": 500.0, "qty": 437, "sales": 218500.0}, {"name": "ボトルワイン（2500円）", "cat": "ワイン", "price": 2500.0, "qty": 57, "sales": 142500.0}, {"name": "いつものハイボール", "cat": "ハイボール", "price": 480.0, "qty": 178, "sales": 85440.0}, {"name": "自家製サングリア", "cat": "ワイン", "price": 550.0, "qty": 133, "sales": 73150.0}, {"name": "ジンジャーエール", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 164, "sales": 57400.0}, {"name": "氷結丸ごとレモンサワー", "cat": "サワー・割り・梅酒", "price": 480.0, "qty": 116, "sales": 55680.0}, {"name": "マンゴージュース", "cat": "ソフト・ノンアル", "price": 380.0, "qty": 130, "sales": 49400.0}, {"name": "ジャスミン茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 125, "sales": 43750.0}, {"name": "男のハイボール", "cat": "ハイボール", "price": 550.0, "qty": 69, "sales": 37950.0}, {"name": "白桃のマンゴーサワー", "cat": "サワー・割り・梅酒", "price": 580.0, "qty": 58, "sales": 33640.0}, {"name": "コーラ", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 89, "sales": 31150.0}, {"name": "ウーロン茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 88, "sales": 30800.0}, {"name": "コーヒー", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 84, "sales": 29400.0}, {"name": "いちごみるく", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 53, "sales": 26500.0}, {"name": "ハニージンジャーサワー", "cat": "サワー・割り・梅酒", "price": 480.0, "qty": 47, "sales": 22560.0}, {"name": "女子が好きなハイボール", "cat": "ハイボール", "price": 500.0, "qty": 45, "sales": 22500.0}, {"name": "ジントニック", "cat": "カクテル", "price": 500.0, "qty": 42, "sales": 21000.0}, {"name": "シャーリーテンプル", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 40, "sales": 20000.0}, {"name": "レモン紅茶ハイ", "cat": "サワー・割り・梅酒", "price": 530.0, "qty": 37, "sales": 19610.0}, {"name": "シャンディガフ", "cat": "ビール", "price": 550.0, "qty": 35, "sales": 19250.0}, {"name": "山椒ジンサワー", "cat": "サワー・割り・梅酒", "price": 480.0, "qty": 38, "sales": 18240.0}, {"name": "ジャスミン茶割り", "cat": "サワー・割り・梅酒", "price": 430.0, "qty": 42, "sales": 18060.0}, {"name": "紅茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 51, "sales": 17850.0}, {"name": "オレンジジュース", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 50, "sales": 17500.0}, {"name": "くせスゴハイボール", "cat": "ハイボール", "price": 600.0, "qty": 29, "sales": 17400.0}, {"name": "グレープフルーツジュース", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 48, "sales": 16800.0}, {"name": "コーン茶割り", "cat": "サワー・割り・梅酒", "price": 430.0, "qty": 39, "sales": 16770.0}, {"name": "アップルジュース", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 42, "sales": 14700.0}, {"name": "濃いとろ梅酒", "cat": "サワー・割り・梅酒", "price": 490.0, "qty": 29, "sales": 14210.0}, {"name": "シャルドネジンジャーサワー", "cat": "サワー・割り・梅酒", "price": 530.0, "qty": 26, "sales": 13780.0}, {"name": "みかんのラムネサワー", "cat": "サワー・割り・梅酒", "price": 580.0, "qty": 22, "sales": 12760.0}, {"name": "乳酸菌とマンゴーハイ", "cat": "サワー・割り・梅酒", "price": 580.0, "qty": 21, "sales": 12180.0}, {"name": "オールフリー", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 22, "sales": 11000.0}, {"name": "紅茶割り", "cat": "サワー・割り・梅酒", "price": 430.0, "qty": 22, "sales": 9460.0}, {"name": "カシスオレンジ", "cat": "カクテル", "price": 500.0, "qty": 18, "sales": 9000.0}, {"name": "モスコミュール", "cat": "カクテル", "price": 500.0, "qty": 18, "sales": 9000.0}, {"name": "オールフリー", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 17, "sales": 8500.0}, {"name": "ウーロン茶割り", "cat": "サワー・割り・梅酒", "price": 430.0, "qty": 17, "sales": 7310.0}, {"name": "カシスソーダ", "cat": "カクテル", "price": 500.0, "qty": 14, "sales": 7000.0}, {"name": "ファジーネーブル", "cat": "カクテル", "price": 500.0, "qty": 13, "sales": 6500.0}, {"name": "カシスウーロン", "cat": "カクテル", "price": 500.0, "qty": 13, "sales": 6500.0}, {"name": "カシスのジャスミン茶割り", "cat": "サワー・割り・梅酒", "price": 480.0, "qty": 12, "sales": 5760.0}, {"name": "コーン茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 16, "sales": 5600.0}, {"name": "ビタミン摂取サワー", "cat": "サワー・割り・梅酒", "price": 580.0, "qty": 8, "sales": 4640.0}, {"name": "レゲエパンチ", "cat": "カクテル", "price": 500.0, "qty": 9, "sales": 4500.0}, {"name": "カシスグレープフルーツ", "cat": "カクテル", "price": 500.0, "qty": 7, "sales": 3500.0}, {"name": "ボトルワイン（3200円）", "cat": "ワイン", "price": 3200.0, "qty": 1, "sales": 3200.0}, {"name": "カシスミルク", "cat": "カクテル", "price": 500.0, "qty": 5, "sales": 2500.0}, {"name": "スクリュードライバー", "cat": "カクテル", "price": 500.0, "qty": 5, "sales": 2500.0}, {"name": "テキーラトニック", "cat": "カクテル", "price": 500.0, "qty": 4, "sales": 2000.0}, {"name": "ジンバック", "cat": "カクテル", "price": 500.0, "qty": 3, "sales": 1500.0}, {"name": "キューバリバー", "cat": "カクテル", "price": 500.0, "qty": 3, "sales": 1500.0}, {"name": "ラムバック", "cat": "カクテル", "price": 500.0, "qty": 2, "sales": 1000.0}, {"name": "ジンリッキー", "cat": "カクテル", "price": 500.0, "qty": 2, "sales": 1000.0}, {"name": "カシモーニ", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}, {"name": "ブルドッグ", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}, {"name": "テキーラバック", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}, {"name": "ラムトニック", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}, {"name": "ウォッカトニック", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}, {"name": "ラムリッキー", "cat": "カクテル", "price": 500.0, "qty": 1, "sales": 500.0}], "lunch": [{"name": "ランチ）ナポリマンパスタ", "price": 910.0, "qty": 697, "sales": 634270.0, "abc": "A", "cat": "パスタ"}, {"name": "ランチ）マルゲリータ", "price": 728.0, "qty": 344, "sales": 250432.0, "abc": "A", "cat": "ピザ"}, {"name": "ランチ）大葉とイカの炙り明太子パスタ", "price": 823.0, "qty": 251, "sales": 206573.0, "abc": "A", "cat": "パスタ"}, {"name": "セット）B（サラダ＋ドリンク付）", "price": 273.0, "qty": 747, "sales": 203931.0, "abc": "A", "cat": "ランチセット"}, {"name": "ランチ）牛すじのデミグラスグラタンパスタ", "price": 1091.0, "qty": 181, "sales": 197471.0, "abc": "A", "cat": "パスタ"}, {"name": "セット）A（ドリンク付）", "price": 182.0, "qty": 964, "sales": 175448.0, "abc": "A", "cat": "ランチセット"}, {"name": "ランチ）渡り蟹とズッキーニのトマトクリームパスタ", "price": 824.0, "qty": 199, "sales": 163976.0, "abc": "A", "cat": "パスタ"}, {"name": "ランチ）明太子と大葉のグラタンパスタ", "price": 1091.0, "qty": 142, "sales": 154922.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）ナポリマンピザ", "price": 1364.0, "qty": 109, "sales": 148676.0, "abc": "B", "cat": "ピザ"}, {"name": "ランチ）牡蠣とほうれん草のグラタンパスタ", "price": 1091.0, "qty": 117, "sales": 127647.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）シラスとカラスミのペペロンチーノ", "price": 823.0, "qty": 148, "sales": 121804.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）窯焼きハンバーグ", "price": 910.0, "qty": 108, "sales": 98280.0, "abc": "B", "cat": "肉料理"}, {"name": "ランチ）クワトロフォルマッジ", "price": 1000.0, "qty": 79, "sales": 79000.0, "abc": "B", "cat": "ピザ"}, {"name": "ランチ）三元豚のトンテキ＆ライスセット 150g", "price": 920.0, "qty": 75, "sales": 69000.0, "abc": "C", "cat": "肉料理"}, {"name": "ランチ）バジル＆マスカルポーネ", "price": 910.0, "qty": 64, "sales": 58240.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）カレーグラタンパスタ", "price": 1000.0, "qty": 55, "sales": 55000.0, "abc": "C", "cat": "パスタ"}, {"name": "セット）C（サラダ＋トリュフバターパン＋ドリンク付）", "price": 364.0, "qty": 151, "sales": 54964.0, "abc": "B", "cat": "ランチセット"}, {"name": "ランチ）魚介のクリームドリア", "price": 910.0, "qty": 60, "sales": 54600.0, "abc": "C", "cat": "ドリア・リゾット・ご飯"}, {"name": "ランチ）しらすガーリック", "price": 819.0, "qty": 65, "sales": 53235.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）てりやきチキン", "price": 819.0, "qty": 63, "sales": 51597.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）サーモン＆クリーム", "price": 910.0, "qty": 48, "sales": 43680.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）三元豚のトンテキ＆ライスセット 225g", "price": 1152.0, "qty": 25, "sales": 28800.0, "abc": "C", "cat": "肉料理"}, {"name": "ランチ）ジェノベーゼ", "price": 910.0, "qty": 30, "sales": 27300.0, "abc": "C", "cat": "ピザ"}, {"name": "セット）A（サラダ付）", "price": 182.0, "qty": 145, "sales": 26390.0, "abc": "B", "cat": "ランチセット"}, {"name": "ランチ）三元豚のトンテキ＆ライスセット 300g", "price": 1397.0, "qty": 11, "sales": 15367.0, "abc": "C", "cat": "肉料理"}, {"name": "単品ご飯", "price": 200.0, "qty": 4, "sales": 800.0, "abc": "C", "cat": "ドリア・リゾット・ご飯"}], "course": [{"name": "ワインビュッフェ / ビール付き", "price": 2000.0, "qty": 469, "sales": 938000.0}, {"name": "ワインビュッフェ", "price": 1500.0, "qty": 606, "sales": 909000.0}, {"name": "ナポリマンコース", "price": 3182.0, "qty": 245, "sales": 779590.0}, {"name": "スペアリブコース", "price": 3637.0, "qty": 214, "sales": 778318.0}, {"name": "ナポリマンコース", "price": 3455.0, "qty": 181, "sales": 625355.0}, {"name": "牛ハラミコース", "price": 4364.0, "qty": 135, "sales": 589140.0}, {"name": "女子会コース", "price": 3182.0, "qty": 182, "sales": 579124.0}, {"name": "スペアリブコース", "price": 3910.0, "qty": 141, "sales": 551310.0}, {"name": "女子会コース", "price": 3455.0, "qty": 137, "sales": 473335.0}, {"name": "牛ハラミコース", "price": 4091.0, "qty": 20, "sales": 81820.0}, {"name": "遅得コース", "price": 2273.0, "qty": 31, "sales": 70463.0}], "take": [{"name": "テイク）ピザ", "price": 1016, "qty": 144, "sales": 146275, "cct": 0}, {"name": "テイクCCT）チキン 2種類 / ハーフ＆ハーフ", "price": 3418, "qty": 14, "sales": 47847, "cct": 1}, {"name": "テイクCCT）チキン 2種類 / ミニ＆ミニ", "price": 1828, "qty": 20, "sales": 36563, "cct": 1}, {"name": "テイクCCT）チキン 1種類", "price": 1380, "qty": 23, "sales": 31749, "cct": 1}, {"name": "テイクCCT）ボール", "price": 449, "qty": 18, "sales": 8082, "cct": 1}, {"name": "テイクCCT）追加ソース", "price": 204, "qty": 13, "sales": 2652, "cct": 1}, {"name": "テイクCCT）シャカシャカポテト L", "price": 352, "qty": 5, "sales": 1760, "cct": 1}, {"name": "テイク）ポテト", "price": 510, "qty": 3, "sales": 1530, "cct": 0}, {"name": "テイクCCT）チキム（大根の酢漬け）", "price": 139, "qty": 2, "sales": 278, "cct": 1}], "months": [{"m": "2026年7月", "sales": 6176526, "guests": 2666, "ap": 2317}, {"m": "2026年8月", "sales": 6365757, "guests": 2732, "ap": 2330}, {"m": "2026年9月", "sales": 5485878, "guests": 2552, "ap": 2150}], "lunch_est": true, "time": [{"name": "ランチ", "sales": 4405127.0, "groups": 1680, "guests": 3214}, {"name": "ディナー", "sales": 13572919.0, "groups": 1637, "guests": 4716}, {"name": "未設定", "sales": 50115.0, "groups": 7, "guests": 20}]}, "cona": {"name": "CONA", "store": "CONA たまプラーザ店", "foods": [{"name": "渡り蟹のトマトクリームパスタ", "cat": "パスタ", "lq": 389, "ls": 358176.0, "dq": 211, "ds": 126600.0}, {"name": "たっぷりしらすとあおさのペペロンチーノ", "cat": "パスタ", "lq": 355, "ls": 327600.0, "dq": 172, "ds": 103200.0}, {"name": "青唐辛子とキノコの和風バター醤油パスタ", "cat": "パスタ", "lq": 219, "ls": 202839.0, "dq": 77, "ds": 46200.0}, {"name": "マルゲリータ", "cat": "ピザ", "lq": 203, "ls": 184730.0, "dq": 487, "ds": 245900.0}, {"name": "生ハムと半熟卵", "cat": "前菜・おつまみ", "lq": 139, "ls": 126490.0, "dq": 240, "ds": 120400.0}, {"name": "鉄板雪山ナポリタン", "cat": "パスタ", "lq": 126, "ls": 126000.0, "dq": 135, "ds": 81000.0}, {"name": "チーズたっぷり窯焼きミートグラタンパスタ", "cat": "パスタ", "lq": 114, "ls": 124374.0, "dq": 85, "ds": 83300.0}, {"name": "アサリと生海苔のクリームパスタ", "cat": "パスタ", "lq": 106, "ls": 107820.0, "dq": 0, "ds": 0}, {"name": "極・濃厚海老トマトクリームパスタ", "cat": "パスタ", "lq": 96, "ls": 106647.0, "dq": 44, "ds": 35200.0}, {"name": "明太子と大葉のグラタンパスタ", "cat": "パスタ", "lq": 92, "ls": 100372.0, "dq": 0, "ds": 0}, {"name": "スモークサーモンとクリームチーズ", "cat": "ピザ", "lq": 101, "ls": 91910.0, "dq": 111, "ds": 55700.0}, {"name": "アンチョビとブラックオリーブ", "cat": "ピザ", "lq": 68, "ls": 61880.0, "dq": 111, "ds": 55900.0}, {"name": "てりたまチキンドリア", "cat": "ドリア・リゾット・ご飯", "lq": 61, "ls": 61000.0, "dq": 52, "ds": 31200.0}, {"name": "ミックス", "cat": "ピザ", "lq": 67, "ls": 60970.0, "dq": 80, "ds": 40000.0}, {"name": "てりやきチキン", "cat": "ピザ", "lq": 64, "ls": 58240.0, "dq": 133, "ds": 67300.0}, {"name": "ゴルゴンゾーラ メープルシロップ", "cat": "ピザ", "lq": 50, "ls": 45500.0, "dq": 146, "ds": 73800.0}, {"name": "バジル＆マスカルポーネ", "cat": "ピザ", "lq": 44, "ls": 40040.0, "dq": 161, "ds": 81100.0}, {"name": "たらポテおもち", "cat": "揚げ物", "lq": 37, "ls": 33670.0, "dq": 86, "ds": 43000.0}, {"name": "キノコ＆ベーコン", "cat": "ピザ", "lq": 24, "ls": 21840.0, "dq": 29, "ds": 14500.0}, {"name": "フライドポテト", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 584, "ds": 292000.0}, {"name": "熟成生ハム盛り合わせ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 204, "ds": 199920.0}, {"name": "海老とアボカドのサラダ ～自家製すりおろし野菜ドレッシング～", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 314, "ds": 157000.0}, {"name": "半熟卵とベーコンのシーザーサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 277, "ds": 138500.0}, {"name": "明太子としらすのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 171, "ds": 134600.0}, {"name": "ハーフ＆ハーフ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 129, "ds": 91100.0}, {"name": "激辛チョリソーの鉄板焼き", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 175, "ds": 87500.0}, {"name": "砂肝と長ねぎのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 114, "ds": 84400.0}, {"name": "粗挽き＆ハーブの贅沢窯焼きソーセージ2種盛り", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 113, "ds": 79100.0}, {"name": "牛肉のカルパッチョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 147, "ds": 73500.0}, {"name": "海老とアボカドのディップ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 140, "ds": 70000.0}, {"name": "有頭海老とブロッコリーのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 93, "ds": 69800.0}, {"name": "濃厚ゴルゴンゾーラのペンネ", "cat": "パスタ", "lq": 0, "ls": 0, "dq": 115, "ds": 69000.0}, {"name": "ブリュレチーズケーキ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 131, "ds": 65500.0}, {"name": "カマンベールとミニトマトのアヒージョ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 45, "ds": 62400.0}, {"name": "3種のソースから選べる鶏の唐揚げ", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 122, "ds": 61000.0}, {"name": "鶏肉と卵のコブサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 118, "ds": 59000.0}, {"name": "トリュフ香るポルチーニのラザニア", "cat": "パスタ", "lq": 0, "ls": 0, "dq": 98, "ds": 58800.0}, {"name": "色々野菜のピクルス", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 117, "ds": 58500.0}, {"name": "ごぼうのチーズフリット", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 114, "ds": 57000.0}, {"name": "マスカルポーネプリンと宇治抹茶アイス", "cat": "デザート", "lq": 0, "ls": 0, "dq": 112, "ds": 56000.0}, {"name": "しらすとアンチョビキャベツのソテー", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 112, "ds": 56000.0}, {"name": "ズワイ蟹のクリームコロッケ 〜特製クラブソース〜", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 106, "ds": 53000.0}, {"name": "魚介とセロリのマリネ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 103, "ds": 51500.0}, {"name": "ブラッターチーズとミニトマトのカプレーゼ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 42, "ds": 50400.0}, {"name": "牛タンの赤ワイン煮込み", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 42, "ds": 50400.0}, {"name": "フォンダンショコラ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 100, "ds": 50000.0}, {"name": "おさつハニーマスカルポーネ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 96, "ds": 48000.0}, {"name": "熟成薄切り生ハム", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 95, "ds": 47500.0}, {"name": "砂肝のコンフィ", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 95, "ds": 47500.0}, {"name": "やみつきスパイスチキンウィング", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 93, "ds": 46500.0}, {"name": "アサリとムール貝の白ワイン蒸し", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 71, "ds": 46400.0}, {"name": "いちじくバターサンド", "cat": "デザート", "lq": 0, "ls": 0, "dq": 92, "ds": 46000.0}, {"name": "しらすガーリック", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 87, "ds": 44300.0}, {"name": "ごま油香るアボカドクリームチーズ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 88, "ds": 44000.0}, {"name": "シーフード", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 82, "ds": 41200.0}, {"name": "ティラミス", "cat": "デザート", "lq": 0, "ls": 0, "dq": 82, "ds": 41000.0}, {"name": "トリュフ香る半熟卵のポテトサラダ", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 80, "ds": 40000.0}, {"name": "チーズの3種盛り合わせ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 53, "ds": 37100.0}, {"name": "バジルシーフード", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 73, "ds": 36500.0}, {"name": "ハワイアン", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 64, "ds": 32000.0}, {"name": "鶏肉とじゃがいものチーズタッカルビ", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 60, "ds": 30200.0}, {"name": "ミルクレープ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 49, "ds": 29400.0}, {"name": "アンチョビとクリームチーズ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 57, "ds": 28500.0}, {"name": "タコスピザ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 56, "ds": 28200.0}, {"name": "レモンタルト", "cat": "デザート", "lq": 0, "ls": 0, "dq": 47, "ds": 28200.0}, {"name": "メキシカン🔥", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 55, "ds": 28100.0}, {"name": "レバーペースト", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 55, "ds": 27500.0}, {"name": "ズワイ蟹とブロッコリーのクリームピザ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 53, "ds": 26500.0}, {"name": "ジャーマンカレーチーズポテト", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 52, "ds": 26000.0}, {"name": "モンブラン", "cat": "デザート", "lq": 0, "ls": 0, "dq": 43, "ds": 25800.0}, {"name": "トリュフピザ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 32, "ds": 25600.0}, {"name": "焼きマシュマロとチョコレート", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 51, "ds": 25500.0}, {"name": "ポテトサラダとモッツァレラの包み揚げ", "cat": "揚げ物", "lq": 0, "ls": 0, "dq": 47, "ds": 23500.0}, {"name": "単品バケット", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 111, "ds": 22200.0}, {"name": "ガーリックチョリソー🔥", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 44, "ds": 22000.0}, {"name": "レアチーズケーキ", "cat": "デザート", "lq": 0, "ls": 0, "dq": 34, "ds": 20400.0}, {"name": "ハモンセラーノ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 37, "ds": 18500.0}, {"name": "青唐辛子とチョリソー🔥", "cat": "肉料理", "lq": 0, "ls": 0, "dq": 36, "ds": 18000.0}, {"name": "イタリアンバジル", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 32, "ds": 16000.0}, {"name": "アスパラベーコン", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 32, "ds": 16000.0}, {"name": "塩キャラメルバナナ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 29, "ds": 14500.0}, {"name": "冷やしトマト ～イタリアン氷のせ～", "cat": "サラダ・野菜", "lq": 0, "ls": 0, "dq": 28, "ds": 14000.0}, {"name": "ドライフルーツとミックスナッツ盛り", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 24, "ds": 12000.0}, {"name": "洋梨とマスカルポーネ", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 23, "ds": 11500.0}, {"name": "パンチェッタ", "cat": "前菜・おつまみ", "lq": 0, "ls": 0, "dq": 23, "ds": 11500.0}, {"name": "ピリ辛海老マヨピザ🔥", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 19, "ds": 9700.0}, {"name": "アボカド＆トマト", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 17, "ds": 8700.0}, {"name": "ハニーマスカルポーネチーズときんとき豆", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 17, "ds": 8500.0}, {"name": "スペック", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 13, "ds": 6500.0}, {"name": "トリュフバター＆ホテルブレッド", "cat": "パン・その他", "lq": 0, "ls": 0, "dq": 18, "ds": 6228.0}, {"name": "ベジタリアン", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 10, "ds": 5000.0}, {"name": "下町スペシャル", "cat": "ピザ", "lq": 0, "ls": 0, "dq": 9, "ds": 4500.0}, {"name": "単品クラッカー", "cat": "デザート", "lq": 0, "ls": 0, "dq": 11, "ds": 2200.0}, {"name": "抹茶アイス", "cat": "デザート", "lq": 0, "ls": 0, "dq": 3, "ds": 1500.0}, {"name": "シューアイス", "cat": "デザート", "lq": 0, "ls": 0, "dq": 2, "ds": 300.0}], "drinks": [{"name": "カールスバーグ 生", "cat": "ビール", "price": 500.0, "qty": 1217, "sales": 608500.0}, {"name": "スパークリンググラス（アンジュエール ノワール）", "cat": "ワイン", "price": 500.0, "qty": 244, "sales": 122000.0}, {"name": "ごろごろレモンサワー", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 230, "sales": 115000.0}, {"name": "マンゴージュース", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 276, "sales": 96600.0}, {"name": "ジンジャエール", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 249, "sales": 87150.0}, {"name": "角", "cat": "ハイボール", "price": 500.0, "qty": 160, "sales": 80000.0}, {"name": "ジムビームハイボール", "cat": "ハイボール", "price": 500.0, "qty": 158, "sales": 79000.0}, {"name": "コーラ", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 220, "sales": 77000.0}, {"name": "ウーロン茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 210, "sales": 73500.0}, {"name": "いちごミルク", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 137, "sales": 68500.0}, {"name": "白グラス（タヴェルネッロ ビアンコ）", "cat": "ワイン", "price": 500.0, "qty": 135, "sales": 67500.0}, {"name": "マンゴービア", "cat": "ビール", "price": 500.0, "qty": 118, "sales": 59000.0}, {"name": "赤グラス（セニョリオ デ オルガス ダーク）", "cat": "ワイン", "price": 500.0, "qty": 118, "sales": 59000.0}, {"name": "無糖紅茶ハイ", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 116, "sales": 58000.0}, {"name": "ジャスミン茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 156, "sales": 54600.0}, {"name": "1. セニョリオ マレステ ブリュット", "cat": "ワイン", "price": 1900.0, "qty": 27, "sales": 51300.0}, {"name": "オレンジジュース", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 143, "sales": 50050.0}, {"name": "シャーリーテンプル", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 99, "sales": 49500.0}, {"name": "シャンディガフ", "cat": "ビール", "price": 500.0, "qty": 99, "sales": 49500.0}, {"name": "ぶどう酢カッシュ", "cat": "カクテル", "price": 500.0, "qty": 97, "sales": 48500.0}, {"name": "ソル イ マール ブランコ", "cat": "ワイン", "price": 1900.0, "qty": 24, "sales": 45600.0}, {"name": "カシスオレンジ", "cat": "カクテル", "price": 500.0, "qty": 89, "sales": 44500.0}, {"name": "ソル イ マール ブランコ", "cat": "ワイン", "price": 500.0, "qty": 86, "sales": 43000.0}, {"name": "赤グラス（タヴェルネッロ ロッソ）", "cat": "ワイン", "price": 500.0, "qty": 85, "sales": 42500.0}, {"name": "ジントニック", "cat": "カクテル", "price": 500.0, "qty": 77, "sales": 38500.0}, {"name": "ティーモヒート", "cat": "カクテル", "price": 500.0, "qty": 76, "sales": 38000.0}, {"name": "白グラス（サンタカロリーナ プレミオ）", "cat": "ワイン", "price": 500.0, "qty": 72, "sales": 36000.0}, {"name": "無糖紅茶", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 98, "sales": 34300.0}, {"name": "ウーロンハイ", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 67, "sales": 33500.0}, {"name": "梅酒", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 61, "sales": 30500.0}, {"name": "ジャスミンハイ", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 60, "sales": 30000.0}, {"name": "オペレーター", "cat": "カクテル", "price": 500.0, "qty": 57, "sales": 28500.0}, {"name": "グレープフルーツサワー", "cat": "サワー・割り・梅酒", "price": 500.0, "qty": 54, "sales": 27000.0}, {"name": "3. レ ダムリエール ヴァンムスー ブリュット", "cat": "ワイン", "price": 1900.0, "qty": 14, "sales": 26600.0}, {"name": "グレープフルーツ", "cat": "ソフト・ノンアル", "price": 350.0, "qty": 74, "sales": 25900.0}, {"name": "メーカーズマーク", "cat": "ハイボール", "price": 600.0, "qty": 40, "sales": 24000.0}, {"name": "オールフリー", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 45, "sales": 22500.0}, {"name": "ファジーネーブル", "cat": "カクテル", "price": 500.0, "qty": 43, "sales": 21500.0}, {"name": "レゲエパンチ", "cat": "カクテル", "price": 500.0, "qty": 42, "sales": 21000.0}, {"name": "ミモザ", "cat": "カクテル", "price": 500.0, "qty": 41, "sales": 20500.0}, {"name": "コロナビール", "cat": "ビール", "price": 600.0, "qty": 33, "sales": 19800.0}, {"name": "カシスソーダ", "cat": "カクテル", "price": 500.0, "qty": 32, "sales": 16000.0}, {"name": "17. ヴィッラ ベルヴェデーレ ピノグリージョ", "cat": "ワイン", "price": 3200.0, "qty": 5, "sales": 16000.0}, {"name": "カルーアミルク", "cat": "カクテル", "price": 500.0, "qty": 31, "sales": 15500.0}, {"name": "8. グラナダ ソーヴィニヨンブラン シャルドネ", "cat": "ワイン", "price": 1900.0, "qty": 8, "sales": 15200.0}, {"name": "カシスウーロン", "cat": "カクテル", "price": 500.0, "qty": 28, "sales": 14000.0}, {"name": "モスコミュール", "cat": "カクテル", "price": 500.0, "qty": 28, "sales": 14000.0}, {"name": "30. グラナダ カベルネ カルメネール", "cat": "ワイン", "price": 1900.0, "qty": 7, "sales": 13300.0}, {"name": "アマレットジンジャー", "cat": "カクテル", "price": 500.0, "qty": 26, "sales": 13000.0}, {"name": "カシスグレープフルーツ", "cat": "カクテル", "price": 500.0, "qty": 26, "sales": 13000.0}, {"name": "ジンバック", "cat": "カクテル", "price": 500.0, "qty": 26, "sales": 13000.0}, {"name": "2. デ ボルトリ ロリマー ブリュット", "cat": "ワイン", "price": 3200.0, "qty": 4, "sales": 12800.0}, {"name": "46. セニョリオ デ オルガス ダーク", "cat": "ワイン", "price": 2500.0, "qty": 5, "sales": 12500.0}, {"name": "キティ", "cat": "カクテル", "price": 500.0, "qty": 23, "sales": 11500.0}, {"name": "カシスミルク", "cat": "カクテル", "price": 500.0, "qty": 22, "sales": 11000.0}, {"name": "スプリッツァー", "cat": "カクテル", "price": 500.0, "qty": 21, "sales": 10500.0}, {"name": "ジムビームジンジャー", "cat": "ハイボール", "price": 500.0, "qty": 21, "sales": 10500.0}, {"name": "キール", "cat": "カクテル", "price": 500.0, "qty": 20, "sales": 10000.0}, {"name": "18. サンタカロリーナ プレミオ ホワイト", "cat": "ワイン", "price": 2500.0, "qty": 4, "sales": 10000.0}, {"name": "6. タヴェルネッロ ランブルスコ ロッソ", "cat": "ワイン", "price": 2500.0, "qty": 4, "sales": 10000.0}, {"name": "4. コント ドシャンベリ ブリュット", "cat": "ワイン", "price": 2500.0, "qty": 4, "sales": 10000.0}, {"name": "7. アンジュエール ノワール", "cat": "ワイン", "price": 2500.0, "qty": 4, "sales": 10000.0}, {"name": "36. バルデモンテ レッド", "cat": "ワイン", "price": 2500.0, "qty": 4, "sales": 10000.0}, {"name": "47. ノストラーダ テンプラリーニョ", "cat": "ワイン", "price": 3200.0, "qty": 3, "sales": 9600.0}, {"name": "50. ジョセフ カスタン エレガンス カベルネソーヴィニヨン", "cat": "ワイン", "price": 3200.0, "qty": 3, "sales": 9600.0}, {"name": "マリブコーラ", "cat": "カクテル", "price": 500.0, "qty": 19, "sales": 9500.0}, {"name": "31. ピエトレ デル ソーレ サンジョヴェーゼ", "cat": "ワイン", "price": 1900.0, "qty": 5, "sales": 9500.0}, {"name": "19. インドミタ シャルドネ", "cat": "ワイン", "price": 1900.0, "qty": 5, "sales": 9500.0}, {"name": "15. ピエトレ デル ソーレ トレビアーノ", "cat": "ワイン", "price": 1900.0, "qty": 5, "sales": 9500.0}, {"name": "ホワイトミモザ", "cat": "カクテル", "price": 500.0, "qty": 18, "sales": 9000.0}, {"name": "ジンリッキー", "cat": "カクテル", "price": 500.0, "qty": 16, "sales": 8000.0}, {"name": "カンパリオレンジ", "cat": "カクテル", "price": 500.0, "qty": 16, "sales": 8000.0}, {"name": "キールロワイヤル", "cat": "カクテル", "price": 500.0, "qty": 16, "sales": 8000.0}, {"name": "9. エスペランサ アイレン", "cat": "ワイン", "price": 1900.0, "qty": 4, "sales": 7600.0}, {"name": "45. インドミタ カベルネソーヴィニヨン", "cat": "ワイン", "price": 1900.0, "qty": 4, "sales": 7600.0}, {"name": "40. タヴェルネッロ ロッソ", "cat": "ワイン", "price": 1900.0, "qty": 4, "sales": 7600.0}, {"name": "29. コセチャ シャルドネ", "cat": "ワイン", "price": 1900.0, "qty": 4, "sales": 7600.0}, {"name": "アメリカンレモネード", "cat": "ソフト・ノンアル", "price": 500.0, "qty": 15, "sales": 7500.0}, {"name": "35. リベルタス ピノノワール", "cat": "ワイン", "price": 2500.0, "qty": 3, "sales": 7500.0}, {"name": "14. スリー メダルズ シャルドネ", "cat": "ワイン", "price": 2500.0, "qty": 3, "sales": 7500.0}, {"name": "スクリュードライバー", "cat": "カクテル", "price": 500.0, "qty": 13, "sales": 6500.0}, {"name": "マリブミルク", "cat": "カクテル", "price": 500.0, "qty": 13, "sales": 6500.0}, {"name": "42. ジョセフ カスタン エレガンス ピノノワール", "cat": "ワイン", "price": 3200.0, "qty": 2, "sales": 6400.0}, {"name": "ラムコーク", "cat": "カクテル", "price": 500.0, "qty": 12, "sales": 6000.0}, {"name": "20. ムレダ オーガニック ブランコ", "cat": "ワイン", "price": 1900.0, "qty": 3, "sales": 5700.0}, {"name": "41. チリンギート コヴェ カベルネソーヴィニヨン", "cat": "ワイン", "price": 1900.0, "qty": 3, "sales": 5700.0}, {"name": "ブルドック", "cat": "カクテル", "price": 500.0, "qty": 10, "sales": 5000.0}, {"name": "ジムビームコーラ", "cat": "ハイボール", "price": 500.0, "qty": 10, "sales": 5000.0}, {"name": "10. テラ アンディーラ シャルドネ", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "22. セニョリオ オルガス マカベオ マスカット", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "16. ヴュー パープ フランス ブラン", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "25. デ ボルトリ トラミナ リースリング", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "37. フォロナリ コルポーゾ", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "48. セニョリオ オルガス シラーズ モナストレル", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "33. ミルーナ ロッソ", "cat": "ワイン", "price": 2500.0, "qty": 2, "sales": 5000.0}, {"name": "カンパリグレープフルーツ", "cat": "カクテル", "price": 500.0, "qty": 9, "sales": 4500.0}, {"name": "34. インドミタ カルメネール", "cat": "ワイン", "price": 1900.0, "qty": 2, "sales": 3800.0}, {"name": "23. タヴェルネッロ ビアンコ", "cat": "ワイン", "price": 1900.0, "qty": 2, "sales": 3800.0}, {"name": "アマレットミルク", "cat": "カクテル", "price": 500.0, "qty": 7, "sales": 3500.0}, {"name": "テキーラ", "cat": "カクテル", "price": 500.0, "qty": 7, "sales": 3500.0}, {"name": "24. ジョセフ カスタン エレガンス シャルドネ", "cat": "ワイン", "price": 3200.0, "qty": 1, "sales": 3200.0}, {"name": "44. フォロナリ モンテプルチアーノ ダブルッツォ", "cat": "ワイン", "price": 3200.0, "qty": 1, "sales": 3200.0}, {"name": "5. デ ボルトリ ロリマー ブリュット ロゼ", "cat": "ワイン", "price": 3200.0, "qty": 1, "sales": 3200.0}, {"name": "ウォッカトニック", "cat": "カクテル", "price": 500.0, "qty": 6, "sales": 3000.0}, {"name": "カリモーチョ", "cat": "カクテル", "price": 500.0, "qty": 6, "sales": 3000.0}, {"name": "カンパリソーダ", "cat": "カクテル", "price": 500.0, "qty": 5, "sales": 2500.0}, {"name": "テキーラトニック", "cat": "カクテル", "price": 500.0, "qty": 5, "sales": 2500.0}, {"name": "26. イエローテイル モスカート", "cat": "ワイン", "price": 2500.0, "qty": 1, "sales": 2500.0}, {"name": "32. リベルタス メルロー", "cat": "ワイン", "price": 2500.0, "qty": 1, "sales": 2500.0}, {"name": "テキーラバック", "cat": "カクテル", "price": 500.0, "qty": 4, "sales": 2000.0}, {"name": "ラムトニック", "cat": "カクテル", "price": 500.0, "qty": 4, "sales": 2000.0}, {"name": "38. サンタリタ スリー メダルズ カベルネソーヴィニヨン", "cat": "ワイン", "price": 1900.0, "qty": 1, "sales": 1900.0}, {"name": "21. グランベガ ブランコ", "cat": "ワイン", "price": 1900.0, "qty": 1, "sales": 1900.0}, {"name": "28. バルデモンテ ホワイト", "cat": "ワイン", "price": 1900.0, "qty": 1, "sales": 1900.0}, {"name": "27. フロンテラ モスカート", "cat": "ワイン", "price": 1900.0, "qty": 1, "sales": 1900.0}, {"name": "12. インドミタ ソーヴィニヨンブラン", "cat": "ワイン", "price": 1900.0, "qty": 1, "sales": 1900.0}, {"name": "テキーラコーク", "cat": "カクテル", "price": 500.0, "qty": 3, "sales": 1500.0}, {"name": "ラムリッキー", "cat": "カクテル", "price": 500.0, "qty": 3, "sales": 1500.0}, {"name": "ラムバック", "cat": "カクテル", "price": 500.0, "qty": 2, "sales": 1000.0}, {"name": "コカレロヴィータ", "cat": "カクテル", "price": 700.0, "qty": 1, "sales": 700.0}], "lunch": [{"name": "ランチ）渡り蟹のトマトクリームパスタ", "price": 921.0, "qty": 389, "sales": 358176.0, "abc": "A", "cat": "パスタ"}, {"name": "ランチ）たっぷりしらすとあおさのペペロンチーノ", "price": 923.0, "qty": 355, "sales": 327600.0, "abc": "A", "cat": "パスタ"}, {"name": "ランチ）青唐辛子とキノコの和風バター醤油パスタ", "price": 926.0, "qty": 219, "sales": 202839.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）マルゲリータ", "price": 910.0, "qty": 203, "sales": 184730.0, "abc": "B", "cat": "ピザ"}, {"name": "ランチ）生ハムと半熟卵", "price": 910.0, "qty": 139, "sales": 126490.0, "abc": "B", "cat": "前菜・おつまみ"}, {"name": "ランチ）鉄板雪山ナポリタン", "price": 1000.0, "qty": 126, "sales": 126000.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）チーズたっぷり窯焼きミートグラタンパスタ", "price": 1091.0, "qty": 114, "sales": 124374.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）アサリと生海苔のクリームパスタ", "price": 1017.0, "qty": 106, "sales": 107820.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）極・濃厚海老トマトクリームパスタ", "price": 1111.0, "qty": 96, "sales": 106647.0, "abc": "B", "cat": "パスタ"}, {"name": "ランチ）明太子と大葉のグラタンパスタ", "price": 1091.0, "qty": 92, "sales": 100372.0, "abc": "C", "cat": "パスタ"}, {"name": "ランチ）スモークサーモンとクリームチーズ", "price": 910.0, "qty": 101, "sales": 91910.0, "abc": "B", "cat": "ピザ"}, {"name": "ランチ）アンチョビとブラックオリーブ", "price": 910.0, "qty": 68, "sales": 61880.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）てりたまチキンドリア", "price": 1000.0, "qty": 61, "sales": 61000.0, "abc": "C", "cat": "ドリア・リゾット・ご飯"}, {"name": "ランチ）ミックス", "price": 910.0, "qty": 67, "sales": 60970.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）てりやきチキン", "price": 910.0, "qty": 64, "sales": 58240.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）ゴルゴンゾーラ メープルシロップ", "price": 910.0, "qty": 50, "sales": 45500.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）バジル＆マスカルポーネ", "price": 910.0, "qty": 44, "sales": 40040.0, "abc": "C", "cat": "ピザ"}, {"name": "ランチ）たらポテおもち", "price": 910.0, "qty": 37, "sales": 33670.0, "abc": "C", "cat": "揚げ物"}, {"name": "ランチ）キノコ＆ベーコン", "price": 910.0, "qty": 24, "sales": 21840.0, "abc": "C", "cat": "ピザ"}], "course": [{"name": "生ハム肉チーズコース", "price": 3637.0, "qty": 396, "sales": 1440252.0}, {"name": "イタリアンコース", "price": 3182.0, "qty": 395, "sales": 1256890.0}, {"name": "女子会コース", "price": 3182.0, "qty": 335, "sales": 1065970.0}, {"name": "2000円飲み放題", "price": 2000.0, "qty": 474, "sales": 948000.0}, {"name": "プレミアムコース", "price": 4686.0, "qty": 126, "sales": 590475.0}, {"name": "歓送迎会コース", "price": 4546.0, "qty": 81, "sales": 368226.0}, {"name": "早得飲み放題", "price": 1500.0, "qty": 231, "sales": 346500.0}, {"name": "ランチアルコール飲み放題", "price": 1137.0, "qty": 160, "sales": 181920.0}, {"name": "2500円飲み放題 / スパークリング付", "price": 2500.0, "qty": 20, "sales": 50000.0}], "take": [{"name": "テイク）ピザ", "price": 602.0, "qty": 256, "sales": 154112.0, "cct": 0}, {"name": "テイクCCT）チキン 2種類 / ハーフ＆ハーフ", "price": 3421.0, "qty": 12, "sales": 41056.0, "cct": 1}, {"name": "テイクCCT）チキン 2種類 / ミニ＆ミニ", "price": 1814.0, "qty": 18, "sales": 32660.0, "cct": 1}, {"name": "テイクCCT）チキン 1種類", "price": 1144.0, "qty": 14, "sales": 16012.0, "cct": 1}, {"name": "テイクCCT）ボール", "price": 452.0, "qty": 16, "sales": 7228.0, "cct": 1}, {"name": "テイク）ポテト", "price": 510.0, "qty": 8, "sales": 4080.0, "cct": 0}, {"name": "テイクCCT）シャカシャカポテト Ｌ", "price": 502.0, "qty": 8, "sales": 4013.0, "cct": 1}, {"name": "テイク）唐揚げ", "price": 510.0, "qty": 6, "sales": 3060.0, "cct": 0}, {"name": "テイクCCT）フライドトッポギ", "price": 445.0, "qty": 5, "sales": 2225.0, "cct": 1}, {"name": "テイク）生ハム盛り合わせ", "price": 908.0, "qty": 1, "sales": 908.0, "cct": 0}, {"name": "テイクCCT）追加ソース", "price": 204.0, "qty": 3, "sales": 612.0, "cct": 1}, {"name": "テイクCCT）チキンム（大根の酢漬け）", "price": 139.0, "qty": 2, "sales": 278.0, "cct": 1}], "months": [{"m": "2026年7月", "sales": 6462340, "guests": 3070, "ap": 2105}, {"m": "2026年8月", "sales": 6549437, "guests": 3358, "ap": 1950}, {"m": "2026年9月", "sales": 5866604, "guests": 2808, "ap": 2089}], "lunch_est": false, "time": [{"name": "深夜", "sales": 1910.0, "groups": 1, "guests": 2}, {"name": "ランチ", "sales": 4366902.0, "groups": 1440, "guests": 3364}, {"name": "カフェ", "sales": 1851231.0, "groups": 287, "guests": 757}, {"name": "ディナー", "sales": 12434612.0, "groups": 1594, "guests": 4958}, {"name": "未設定", "sales": 223726.0, "groups": 55, "guests": 155}]}};
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var yen=function(n){return '¥'+Math.round(n).toLocaleString('ja-JP')};
+var pct=function(n,d){return isFinite(n)?(n*100).toFixed(d==null?1:d)+'%':'-'};
+var sum=function(a,f){return a.reduce(function(s,x){return s+f(x)},0)};
+var COL=['#c8381f','#2a5f9e','#2f7d4f','#d98a0b','#7a4fa3','#2b9aa0','#8a8178','#b0488a','#5c6b2f','#a06a3b'];
+var FCOL0={'ピザ':'#c8381f','パスタ':'#d98a0b','前菜・おつまみ':'#2a5f9e','揚げ物':'#b0488a','肉料理':'#7a2f1c','ランチセット':'#2b9aa0','サラダ・野菜':'#2f7d4f','ドリア・リゾット・ご飯':'#a06a3b','デザート':'#e08aa8','パン・その他':'#8a8178'};
+var DCOL0={'ビール':'#d98a0b','ワイン':'#7a1f3d','ハイボール':'#2a5f9e','サワー・割り・梅酒':'#2f7d4f','カクテル':'#b0488a','ソフト・ノンアル':'#8a8178'};
+
+var FCOL=FCOL0,DCOL=DCOL0;
+/* ---- 集計 ---- */
+var ALL=ND;
+ALL.napo.hours={'深夜':'','ランチ':'11:30〜15:00','カフェ':'','ディナー':'15:00〜23:00','未設定':''};
+ALL.cona.hours={'深夜':'00:00〜05:00','ランチ':'11:30〜15:00','カフェ':'15:00〜17:00','ディナー':'17:00〜23:59','未設定':''};var CUR='napo';
+var ND,M,POS,GUESTS,TAKE,FOOD,lunchFood,dinnerFood,lunchQ,dinnerQ,drinkS,drinkQ,courseS,courseQ,nomiS,nomiQ,BASE,OTHER;
+function agg(B){
+  var r={B:B};r.M=B.months;r.POS=sum(r.M,function(m){return m.sales});r.GUESTS=sum(r.M,function(m){return m.guests});
+  r.TAKE=sum(B.take,function(t){return t.sales});r.FOOD=B.foods;
+  r.lunchFood=sum(B.foods,function(f){return f.ls});r.dinnerFood=sum(B.foods,function(f){return f.ds});
+  r.lunchQ=sum(B.foods,function(f){return f.lq});r.dinnerQ=sum(B.foods,function(f){return f.dq});
+  r.drinkS=sum(B.drinks,function(d){return d.sales});r.drinkQ=sum(B.drinks,function(d){return d.qty});
+  r.courseS=sum(B.course.filter(notNomi),function(c){return c.sales});r.courseQ=sum(B.course.filter(notNomi),function(c){return c.qty});
+  r.nomiS=sum(B.course.filter(isNomi),function(c){return c.sales});r.nomiQ=sum(B.course.filter(isNomi),function(c){return c.qty});
+  r.BASE=r.lunchFood+r.dinnerFood+r.drinkS+r.courseS+r.nomiS;r.OTHER=r.POS-r.TAKE-r.BASE;
+  r.T=timeAgg(B.time);
+  return r;
+}
+function timeAgg(t){
+  var g=function(n){return t.filter(function(x){return x.name===n})[0]||{sales:0,groups:0,guests:0}};
+  var add=function(a,b){return {sales:a.sales+b.sales,groups:a.groups+b.groups,guests:a.guests+b.guests}};
+  var lunch=g('ランチ'),cafe=g('カフェ'),dinner=g('ディナー'),late=g('深夜'),unset=g('未設定');
+  var dAll=add(add(dinner,late),unset);
+  return {lunch:lunch,cafe:cafe,dinner:dAll,dinnerRaw:dinner,late:late,unset:unset,lc:add(lunch,cafe),total:add(add(add(lunch,cafe),dAll),{sales:0,groups:0,guests:0})};
+}
+function notNomi(c){return !isNomi(c)}
+function isNomi(c){return /ワインビュッフェ|飲み放題/.test(c.name||c.n)}
+function setBrand(k){CUR=k;var r=agg(ALL[k]);ND=r.B;M=r.M;POS=r.POS;GUESTS=r.GUESTS;TAKE=r.TAKE;FOOD=r.FOOD;lunchFood=r.lunchFood;dinnerFood=r.dinnerFood;lunchQ=r.lunchQ;dinnerQ=r.dinnerQ;drinkS=r.drinkS;drinkQ=r.drinkQ;courseS=r.courseS;courseQ=r.courseQ;nomiS=r.nomiS;nomiQ=r.nomiQ;BASE=r.BASE;OTHER=r.OTHER}
+setBrand('napo');
+
+function kpi(l,v,s){return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+(s||'&nbsp;')+'</div></div>'}
+function stack(items,total){ // [{l,v,c}]
+  var t=total||sum(items,function(i){return i.v});
+  return '<div class="stack">'+items.map(function(i){var w=t>0?i.v/t*100:0;return '<span style="width:'+w+'%;background:'+i.c+'" title="'+esc(i.l)+' '+w.toFixed(1)+'%">'+(w>=7?w.toFixed(1)+'%':'')+'</span>'}).join('')+'</div>'+
+  '<div class="legend">'+items.map(function(i){var w=t>0?i.v/t*100:0;return '<span><i style="background:'+i.c+'"></i>'+esc(i.l)+' '+w.toFixed(1)+'%</span>'}).join('')+'</div>';
+}
+function brows(items,max,fmt){ // [{l,v,c,s}]
+  var mx=max||Math.max.apply(null,items.map(function(i){return i.v}).concat([1]));
+  return items.map(function(i){return '<div class="brow"><span title="'+esc(i.l)+'" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(i.l)+'</span><div class="bar"><i style="width:'+(i.v/mx*100).toFixed(1)+'%;background:'+(i.c||'#c8381f')+'"></i></div><span class="num">'+(fmt?fmt(i):i.s)+'</span></div>'}).join('');
+}
+function tbl(head,rows,cls){return '<div class="tw"><table class="t2 '+(cls||'')+'"><thead><tr>'+head.map(function(h){return '<th'+(h[1]?' class="num"':'')+'>'+h[0]+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function tr(cells){return '<tr>'+cells.map(function(c){var n=c[1];return '<td class="'+(n?'num':'l')+'">'+c[0]+'</td>'}).join('')+'</tr>'}
+
+/* ---- ① 売上構成 ---- */
+function monthNote(){var l=M[2],p=M[1];var f=function(n,a,b){return n+'は前月比 '+((a/b-1)*100>=0?'+':'')+((a/b-1)*100).toFixed(1)+'%'};return '9月：'+f('売上',l.sales,p.sales)+'、'+f('客数',l.guests,p.guests)+'、'+f('客単価',l.ap,p.ap)+'。'}
+
+var LUNCH_HRS='11:30〜15:00';
+function hrs(n){var h=ALL[CUR].hours[n];return h?'（'+h+'）':''}
+function timeSection(){
+  var T=agg(ALL[CUR]).T,tot=T.total.sales,hasCafe=T.cafe.sales>0,LC=T.lc;
+  var Lr=T.lunch,Dr=T.dinnerRaw;
+  var ap=function(d){return d.guests?d.sales/d.guests:0};
+  var h='<h2 class="sec">時間帯別売上（POS売上ベース）</h2><div class="grid g4">'+
+   kpi('ランチ'+(hasCafe?'＋カフェ':'')+' : ディナー（売上）',(LC.sales/tot*100).toFixed(1)+' : '+(T.dinner.sales/tot*100).toFixed(1),'未設定'+(T.late.sales?'・深夜':'')+'はディナーに配分')+
+   kpi('ランチ売上'+(hasCafe?'（カフェ含む）':''),yen(LC.sales),'POS売上の '+pct(LC.sales/tot))+
+   kpi('ディナー売上（配分後）',yen(T.dinner.sales),'POS売上の '+pct(T.dinner.sales/tot))+
+   kpi('客単価（ランチ / ディナー）',yen(ap(Lr))+' / '+yen(ap(Dr)),'ディナーはランチの '+(ap(Dr)/ap(Lr)).toFixed(1)+'倍（POS集計の客単価）')+'</div><div style="height:12px"></div>';
+  var bands=[{l:'ランチ',d:Lr,c:'#2f7d4f',after:Lr.sales}];
+  if(hasCafe)bands.push({l:'カフェ',d:T.cafe,c:'#2b9aa0',after:T.cafe.sales});
+  bands.push({l:'ディナー',d:Dr,c:'#2a5f9e',after:T.dinner.sales});
+  if(T.late.sales)bands.push({l:'深夜',d:T.late,c:'#8a8178',after:0,to:1});
+  bands.push({l:'未設定',d:T.unset,c:'#bdb5a8',after:0,to:1});
+  h+='<div class="card">'+stack([{l:'ランチ'+hrs('ランチ'),v:Lr.sales,c:'#2f7d4f'}].concat(hasCafe?[{l:'カフェ'+hrs('カフェ'),v:T.cafe.sales,c:'#2b9aa0'}]:[]).concat([{l:'ディナー'+hrs('ディナー')+'（深夜・未設定を配分後）',v:T.dinner.sales,c:'#2a5f9e'}]),tot)+'</div><div style="height:10px"></div>';
+  h+=tbl([['時間帯'],['営業時間'],['売上（元データ）',1],['組数',1],['客数',1],['客単価',1],['組単価',1],['1組あたり人数',1],['配分後 売上',1],['配分後 構成比',1]],bands.map(function(b){var d=b.d;return tr([[esc(b.l)],[ALL[CUR].hours[b.l]||'-'],[yen(d.sales),1],[d.groups.toLocaleString('ja-JP'),1],[d.guests.toLocaleString('ja-JP'),1],[b.l==='カフェ'?'-':yen(ap(d)),1],[yen(d.sales/d.groups),1],[(d.guests/d.groups).toFixed(2)+'人',1],[b.to?'<span class="mini">→ディナーへ</span>':yen(b.after),1],[b.to?'-':pct(b.after/tot),1]])}).concat([tr([['<b>合計</b>'],[''],['<b>'+yen(tot)+'</b>',1],['<b>'+T.total.groups.toLocaleString('ja-JP')+'</b>',1],['<b>'+T.total.guests.toLocaleString('ja-JP')+'</b>',1],['<b>'+yen(tot/T.total.guests)+'</b>',1],['<b>'+yen(tot/T.total.groups)+'</b>',1],['',1],['<b>'+yen(tot)+'</b>',1],['<b>100%</b>',1]])]));
+  var note='客単価・組数・客数は、POSの時間帯別集計の値をそのまま表示しています（ランチ・ディナーの客単価はカフェ・深夜・未設定を混ぜていません）。売上の構成比のみ、未設定'+(T.late.sales?'・深夜':'')+'をディナーに配分した値です。';
+  if(hasCafe)note+='ランチ:ディナー比率では、カフェはランチ側に含めています。';
+  note+='時間帯別売上はPOS売上（テイクアウト・お通しを含む）の合計で、商品分析CSVとは対象が異なります。';
+  h+='<p class="hint">'+note+'</p>';
+  return h;
+}
+
+function renderSales(){
+  var avgAP=POS/GUESTS;
+  var h='<div class="grid g4">'+
+   kpi('POS売上（7〜9月・税抜）',yen(POS),'3ヶ月合計')+
+   kpi('客数 / 客単価',GUESTS.toLocaleString('ja-JP')+'人 / '+yen(avgAP),'加重平均')+
+   kpi('分析対象売上',yen(BASE),'POS売上の '+pct(BASE/POS)+'（テイクアウト・お通し除く）')+
+   kpi('出数（フード＋ドリンク＋コース＋飲み放題）',(lunchQ+dinnerQ+drinkQ+courseQ+nomiQ).toLocaleString('ja-JP')+'点','')+'</div>';
+  h+='<h2 class="sec">月別推移</h2><div class="grid g2"><div>'+tbl([['月'],['売上',1],['前月比',1],['客数',1],['前月比',1],['客単価',1],['前月比',1]],M.map(function(m,i){
+    var p=M[i-1],dd=function(a,b){return p?'<span class="diff '+(a>=b?'p':'m')+'">'+(a>=b?'+':'')+((a/b-1)*100).toFixed(1)+'%</span>':'-'};
+    return tr([[m.m],[yen(m.sales),1],[p?dd(m.sales,p.sales):'-',1],[m.guests.toLocaleString('ja-JP'),1],[p?dd(m.guests,p.guests):'-',1],[yen(m.ap),1],[p?dd(m.ap,p.ap):'-',1]])}))+
+   '</div><div class="card">'+brows(M.map(function(m){return {l:m.m,v:m.sales,c:'#c8381f',s:yen(m.sales)}}))+'<p class="hint">'+monthNote()+'</p></div></div>';
+  h+='<h2 class="sec">売上から引く項目（テイクアウト・お通し）</h2><div class="card waterfall">'+
+   brows([{l:'POS売上（税抜）',v:POS,c:'#26211c',s:yen(POS)+'　100%'},
+          {l:'− テイクアウト',v:TAKE,c:'#d98a0b',s:'−'+yen(TAKE)+'　'+pct(TAKE/POS)},
+          {l:'− お通し・その他（差分）',v:OTHER,c:'#d98a0b',s:'−'+yen(OTHER)+'　'+pct(OTHER/POS)},
+          {l:'＝ 分析対象売上',v:BASE,c:'#2f7d4f',s:yen(BASE)+'　'+pct(BASE/POS)}],POS)+
+   '<p class="hint">お通しは商品分析CSVに行が無いため、「POS売上 − テイクアウト − 商品分析CSVの合計」の差分を「お通し・その他」として控除しています（客数1人あたり '+yen(OTHER/GUESTS)+'）。実際のお通し単価×客数と一致するか、ご確認ください。</p></div>';
+  var seg=[{l:'ディナー フード',v:dinnerFood,c:'#2a5f9e',q:dinnerQ},{l:'コース',v:courseS,c:'#7a4fa3',q:courseQ},{l:'飲み放題',v:nomiS,c:'#b0488a',q:nomiQ},{l:'ドリンク',v:drinkS,c:'#d98a0b',q:drinkQ},{l:'ランチ',v:lunchFood,c:'#2f7d4f',q:lunchQ}].sort(function(a,b){return b.v-a.v});
+  h+=timeSection();
+  h+='<h2 class="sec">分析対象売上の構成</h2><div class="card">'+stack(seg,BASE)+'</div><div style="height:10px"></div>'+
+   tbl([['区分'],['売上',1],['構成比',1],['出数',1],['出数あたり売上',1]],seg.map(function(s){return tr([[esc(s.l)],[yen(s.v),1],[pct(s.v/BASE),1],[s.q.toLocaleString('ja-JP'),1],[yen(s.v/s.q),1]])}).concat([tr([['<b>合計</b>'],['<b>'+yen(BASE)+'</b>',1],['<b>100%</b>',1],['<b>'+(lunchQ+dinnerQ+drinkQ+courseQ+nomiQ).toLocaleString('ja-JP')+'</b>',1],['',1]])]))+
+   '<p class="hint">'+(ND.lunch_est?'ランチ売上は商品分析（ランチ）の「単価×出数」で算出（CSVに売上合計が無いため。CSVの構成比とほぼ一致）。':'')+'ドリンクはランチ・ディナーの時間帯別に分かれていないため、全時間帯の合計です。</p>';
+  var fdS=dinnerFood+drinkS,fdQ=dinnerQ+drinkQ;
+  h+='<h2 class="sec">FD比率（ディナーフード＋ドリンクのみ）</h2><div class="card"><div class="mini">ディナーフードとドリンクの合計売上 '+yen(fdS)+' に対する比率</div>'+stack([{l:'ディナーフード',v:dinnerFood,c:'#2a5f9e'},{l:'ドリンク',v:drinkS,c:'#d98a0b'}])+'</div><div style="height:10px"></div>'+
+   tbl([['区分'],['売上',1],['売上比',1],['出数',1],['出数比',1],['出数あたり売上',1]],[
+     tr([['ディナーフード'],[yen(dinnerFood),1],[pct(dinnerFood/fdS),1],[dinnerQ.toLocaleString('ja-JP'),1],[pct(dinnerQ/fdQ),1],[yen(dinnerFood/dinnerQ),1]]),
+     tr([['ドリンク'],[yen(drinkS),1],[pct(drinkS/fdS),1],[drinkQ.toLocaleString('ja-JP'),1],[pct(drinkQ/fdQ),1],[yen(drinkS/drinkQ),1]]),
+     tr([['<b>FD比率（フード:ドリンク）</b>'],['<b>'+(dinnerFood/fdS*100).toFixed(1)+' : '+(drinkS/fdS*100).toFixed(1)+'</b>',1],['',1],['<b>'+(dinnerQ/fdQ*100).toFixed(1)+' : '+(drinkQ/fdQ*100).toFixed(1)+'</b>',1],['',1],['',1]])])+
+   '<p class="hint">ランチ・コース・飲み放題・テイクアウト・お通しを除いた比率です。ドリンクは時間帯別に分けられないため全時間帯の合計で、ランチ時間帯のドリンクも含みます。</p>';
+  $('#s-sales').innerHTML=h;
+}
+
+/* ---- ② フード×ドリンク ---- */
+var fdMode='all';
+function foodCatAgg(mode){
+  var m={};FOOD.forEach(function(f){var s=mode==='dinner'?f.ds:f.ls+f.ds,q=mode==='dinner'?f.dq:f.lq+f.dq;if(!q&&!s)return;var x=m[f.cat]||(m[f.cat]={cat:f.cat,s:0,q:0});x.s+=s;x.q+=q});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.s-a.s});
+}
+function renderFD(){
+  var fs=fdMode==='dinner'?dinnerFood:lunchFood+dinnerFood,fq=fdMode==='dinner'?dinnerQ:lunchQ+dinnerQ;
+  var ts=fs+drinkS,tq=fq+drinkQ;
+  var h='<div class="notice np">コースと飲み放題（'+(CUR==='napo'?'ワインビュッフェ':'飲み放題プラン')+'）は除外して計算しています。</div>'+
+   '<div class="ctrl"><div class="seg" id="fdSeg"><button type="button" data-m="all" class="'+(fdMode==='all'?'active':'')+'">ランチ＋ディナー</button><button type="button" data-m="dinner" class="'+(fdMode==='dinner'?'active':'')+'">ディナーのみ</button></div><span class="mini">'+(fdMode==='dinner'?'※ドリンクは時間帯別に分けられないため全時間帯の合計':'')+'</span></div>';
+  h+='<div class="grid g4">'+kpi('フード売上 : ドリンク売上',(fs/ts*100).toFixed(1)+' : '+(drinkS/ts*100).toFixed(1),'売上ベース')+
+     kpi('フード出数 : ドリンク出数',(fq/tq*100).toFixed(1)+' : '+(drinkQ/tq*100).toFixed(1),'出数ベース')+
+     kpi('ドリンク 売上比 − 出数比',((drinkS/ts-drinkQ/tq)*100).toFixed(1)+'pt','出数のわりに売上が小さい（単価が低い）')+
+     kpi('平均単価（フード / ドリンク）',yen(fs/fq)+' / '+yen(drinkS/drinkQ),'')+'</div>';
+  h+='<h2 class="sec">フードとドリンクの注文割合</h2><div class="card"><div class="mini">売上ベース</div>'+stack([{l:'フード',v:fs,c:'#2a5f9e'},{l:'ドリンク',v:drinkS,c:'#d98a0b'}])+'<div style="height:12px"></div><div class="mini">出数ベース</div>'+stack([{l:'フード',v:fq,c:'#2a5f9e'},{l:'ドリンク',v:drinkQ,c:'#d98a0b'}])+'</div>';
+  var fa=foodCatAgg(fdMode),fT=sum(fa,function(x){return x.s}),fQ=sum(fa,function(x){return x.q});
+  h+='<h2 class="sec">フードのカテゴリ別構成</h2><div class="grid g2"><div class="card">'+brows(fa.map(function(x){return {l:x.cat,v:x.s,c:FCOL[x.cat],s:pct(x.s/fT)}}))+'</div>'+
+   tbl([['カテゴリ'],['売上',1],['売上構成比',1],['出数',1],['出数構成比',1],['差',1]],fa.map(function(x){var d=(x.s/fT-x.q/fQ)*100;return tr([[esc(x.cat)],[yen(x.s),1],[pct(x.s/fT),1],[x.q.toLocaleString('ja-JP'),1],[pct(x.q/fQ),1],['<span class="diff '+(d>=0?'p':'m')+'">'+(d>=0?'+':'')+d.toFixed(1)+'pt</span>',1]])}))+'</div>'+
+   '<p class="hint">差＝売上構成比−出数構成比。プラスは出数のわりに売上への貢献が大きい（高単価）カテゴリです。</p>';
+  var dm={};ND.drinks.forEach(function(d){var x=dm[d.cat]||(dm[d.cat]={cat:d.cat,s:0,q:0});x.s+=d.sales;x.q+=d.qty});
+  var da=Object.keys(dm).map(function(k){return dm[k]}).sort(function(a,b){return b.s-a.s});
+  var soft=dm['ソフト・ノンアル'];
+  h+='<h2 class="sec">ドリンクのカテゴリ別構成</h2><div class="grid g2"><div class="card">'+brows(da.map(function(x){return {l:x.cat,v:x.s,c:DCOL[x.cat],s:pct(x.s/drinkS)}}))+'</div>'+
+   tbl([['カテゴリ'],['売上',1],['売上構成比',1],['出数',1],['出数構成比',1],['平均単価',1]],da.map(function(x){return tr([[esc(x.cat)],[yen(x.s),1],[pct(x.s/drinkS),1],[x.q.toLocaleString('ja-JP'),1],[pct(x.q/drinkQ),1],[yen(x.s/x.q),1]])}))+'</div>'+
+   '<p class="hint">アルコール売上 '+pct(1-soft.s/drinkS)+'／ソフト・ノンアル '+pct(soft.s/drinkS)+'（出数ベースではソフト・ノンアル '+pct(soft.q/drinkQ)+'）。</p>';
+  $('#s-fd').innerHTML=h;
+  $('#fdSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;fdMode=b.getAttribute('data-m');renderFD()});
+}
+
+/* ---- ③ ランチ ---- */
+function renderLunch(){
+  var LU=ND.lunch;
+  var LS=sum(LU,function(x){return x.sales}),LQ=sum(LU,function(x){return x.qty});
+  var T=agg(ALL[CUR]).T,hasCafe=T.cafe.sales>0,tot=T.total.sales,LC=T.lc;
+  var h='<div class="grid g4">'+kpi('ランチ'+(hasCafe?'＋カフェ':'')+' : ディナー（POS売上）',(LC.sales/tot*100).toFixed(1)+' : '+(T.dinner.sales/tot*100).toFixed(1),'時間帯別データより')+
+    kpi('ランチ'+hrs('ランチ')+(hasCafe?'＋カフェ':'')+'の売上',yen(LC.sales),'ランチの客数 '+T.lunch.guests.toLocaleString('ja-JP')+'人／客単価 '+yen(T.lunch.sales/T.lunch.guests)+(hasCafe?'（カフェ除く）':''))+
+    kpi('ランチメニュー商品の売上'+(ND.lunch_est?'（推計）':''),yen(LS),'ランチ時間帯売上の '+pct(LS/LC.sales)+'／出数 '+LQ.toLocaleString('ja-JP')+'点')+
+    kpi('ランチ : ディナー（フードのみ）',(LS/(LS+dinnerFood)*100).toFixed(1)+' : '+(dinnerFood/(LS+dinnerFood)*100).toFixed(1),'ランチメニュー商品 : ディナーフード')+'</div>';
+  h+='<h2 class="sec">ランチ vs ディナー</h2><div class="card"><div class="mini">時間帯別POS売上'+(hasCafe?'（ランチ側にカフェを含む）':'')+'</div>'+stack([{l:'ランチ'+hrs('ランチ')+(hasCafe?'＋カフェ':''),v:LC.sales,c:'#2f7d4f'},{l:'ディナー',v:T.dinner.sales,c:'#2a5f9e'}])+
+    '<div style="height:12px"></div><div class="mini">フードのみ（ランチメニュー商品 : ディナーフード。コース・飲み放題・ドリンクを除く）</div>'+stack([{l:'ランチ',v:LS,c:'#2f7d4f'},{l:'ディナー',v:dinnerFood,c:'#2a5f9e'}])+
+    '<p class="hint">ランチ時間帯の売上のうち、ランチメニュー商品以外（ドリンク・お通し・コース・飲み放題など）は '+yen(LC.sales-LS)+'（'+pct((LC.sales-LS)/LC.sales)+'）です。</p></div>';
+  var ab={A:{n:0,q:0,s:0},B:{n:0,q:0,s:0},C:{n:0,q:0,s:0}};LU.forEach(function(x){var a=ab[x.abc];a.n++;a.q+=x.qty;a.s+=x.sales});
+  h+='<h2 class="sec">ランチ ABC分析（出数ベース）</h2><div class="grid g2">'+tbl([['ランク'],['品数',1],['出数',1],['出数構成比',1],['売上',1],['売上構成比',1]],['A','B','C'].map(function(k){var a=ab[k];return tr([['<span class="rk '+k+'">'+k+'</span>'],[a.n,1],[a.q.toLocaleString('ja-JP'),1],[pct(a.q/LQ),1],[yen(a.s),1],[pct(a.s/LS),1]])}))+
+    '<div class="card">'+stack(['A','B','C'].map(function(k){return {l:k+'ランク（'+ab[k].n+'品）',v:ab[k].s,c:k==='A'?'#d6457a':k==='B'?'#5aa332':'#9a9288'}}))+'<p class="hint">ABCランクは商品分析CSVの「出数ABCランク」に基づきます。上は売上構成。</p></div></div>';
+  var sets=LU.filter(function(x){return x.cat==='ランチセット'}),mains=LU.filter(function(x){return x.cat!=='ランチセット'&&x.name!=='単品ご飯'});
+  var sq=sum(sets,function(x){return x.qty}),mq=sum(mains,function(x){return x.qty});
+  if(sets.length){h+='<h2 class="sec">セット付帯率</h2><div class="grid g3">'+kpi('メインのランチ出数',mq.toLocaleString('ja-JP')+'点','セット・単品ご飯を除く')+kpi('セット出数（A/B/C）',sq.toLocaleString('ja-JP')+'点','売上 '+yen(sum(sets,function(x){return x.sales}))+'（ランチの '+pct(sum(sets,function(x){return x.sales})/LS)+'）')+kpi('セット付帯率',pct(sq/mq,0),'セット出数 ÷ メイン出数')+'</div>';}
+  var cum=0;
+  h+='<h2 class="sec">ランチ商品一覧</h2>'+tbl([['順位',1],['商品'],['カテゴリ'],['単価',1],['出数',1],['ABC'],[ND.lunch_est?'売上（推計）':'売上',1],['売上構成比',1],['累積',1]],LU.slice().sort(function(a,b){return b.sales-a.sales}).map(function(x,i){cum+=x.sales;return tr([[i+1,1],[esc(x.name.replace(/^ランチ）/,'')),0],[esc(x.cat)],[yen(x.price),1],[x.qty.toLocaleString('ja-JP'),1],['<span class="rk '+x.abc+'">'+x.abc+'</span>'],[yen(x.sales),1],[pct(x.sales/LS),1],[pct(cum/LS),1]])}));
+  $('#s-lunch').innerHTML=h;
+}
+
+/* ---- ④ 商品ランキング ---- */
+var rk={type:'food',sort:'s',cat:'all',time:'all'};
+function renderRank(){
+  var rows=[],cats=[];
+  if(rk.type==='food'){
+    rows=FOOD.map(function(f){var s=rk.time==='lunch'?f.ls:rk.time==='dinner'?f.ds:f.ls+f.ds,q=rk.time==='lunch'?f.lq:rk.time==='dinner'?f.dq:f.lq+f.dq;return {n:f.name,c:f.cat,s:s,q:q,ls:f.ls,ds:f.ds,lq:f.lq,dq:f.dq}}).filter(function(x){return x.q>0});
+    cats=Object.keys(FCOL);
+  }else{
+    rows=ND.drinks.map(function(d){return {n:d.name,c:d.cat,s:d.sales,q:d.qty}});cats=Object.keys(DCOL);
+  }
+  if(rk.cat!=='all')rows=rows.filter(function(x){return x.c===rk.cat});
+  var T=sum(rows,function(x){return x.s}),Q=sum(rows,function(x){return x.q});
+  rows.sort(function(a,b){return rk.sort==='q'?b.q-a.q:b.s-a.s});
+  var mx=Math.max.apply(null,rows.map(function(x){return rk.sort==='q'?x.q:x.s}).concat([1])),cum=0;
+  var h='<div class="ctrl"><div class="seg" id="rkType"><button type="button" data-v="food" class="'+(rk.type==='food'?'active':'')+'">フード</button><button type="button" data-v="drink" class="'+(rk.type==='drink'?'active':'')+'">ドリンク</button></div>'+
+   (rk.type==='food'?'<div class="seg" id="rkTime"><button type="button" data-v="all" class="'+(rk.time==='all'?'active':'')+'">全体</button><button type="button" data-v="lunch" class="'+(rk.time==='lunch'?'active':'')+'">ランチ</button><button type="button" data-v="dinner" class="'+(rk.time==='dinner'?'active':'')+'">ディナー</button></div>':'')+
+   '<select id="rkCat"><option value="all">全カテゴリ</option>'+cats.map(function(c){return '<option'+(rk.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'+
+   '<div class="seg" id="rkSort"><button type="button" data-v="s" class="'+(rk.sort==='s'?'active':'')+'">売上順</button><button type="button" data-v="q" class="'+(rk.sort==='q'?'active':'')+'">出数順</button></div></div>';
+  var head=[['順位',1],['商品'],['カテゴリ'],['売上',1],['売上構成比',1],['出数',1],['出数構成比',1],['',0]];
+  if(rk.type==='food'&&rk.time==='all')head.splice(7,0,['ランチ出数',1],['ディナー出数',1]);
+  h+=tbl(head,rows.map(function(x,i){cum+=x.s;var cells=[[i+1,1],[esc(x.n)],['<span style="color:'+(FCOL[x.c]||DCOL[x.c])+';font-weight:700">●</span> '+esc(x.c)],[yen(x.s),1],[pct(x.s/T),1],[x.q.toLocaleString('ja-JP'),1],[pct(x.q/Q),1]];
+    if(rk.type==='food'&&rk.time==='all')cells.push([x.lq.toLocaleString('ja-JP'),1],[x.dq.toLocaleString('ja-JP'),1]);
+    cells.push(['<div class="bar" style="width:90px"><i style="width:'+((rk.sort==='q'?x.q:x.s)/mx*100).toFixed(0)+'%"></i></div>']);return tr(cells)}));
+  h+='<p class="hint">'+(rk.type==='food'?'ランチ・ディナーの同一商品は合算（名称ゆれは統合：例「大葉とイカの炙り明太子パスタ」＝「イカと大葉の炙り明太子パスタ」）。'+(ND.lunch_est?'ランチ売上は単価×出数の推計。':'')+'カテゴリは商品名からの当方の仮分類です。':'ドリンクは全時間帯の合計です。')+' 構成比は表示中の商品内での割合です。</p>';
+  $('#s-rank').innerHTML=h;
+  $('#rkType').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rk.type=b.getAttribute('data-v');rk.cat='all';renderRank()});
+  var t=$('#rkTime');if(t)t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rk.time=b.getAttribute('data-v');renderRank()});
+  $('#rkSort').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rk.sort=b.getAttribute('data-v');renderRank()});
+  $('#rkCat').addEventListener('change',function(e){rk.cat=e.target.value;renderRank()});
+}
+
+/* ---- ⑤ コース ---- */
+function planBlock(list,kind,tot,totQ,label){
+  var g={};list.forEach(function(c){var x=g[c.name]||(g[c.name]={n:c.name,q:0,s:0,pr:[]});x.q+=c.qty;x.s+=c.sales;x.pr.push(c.price)});
+  var arr=Object.keys(g).map(function(k){var x=g[k];x.ap=x.s/x.q;return x}).sort(function(a,b){return b.s-a.s});
+  var h='<div class="grid g4">'+kpi(label+'売上',yen(tot),'分析対象売上の '+pct(tot/BASE))+kpi(label+'出数（人数）',totQ.toLocaleString('ja-JP'),'客数に対し約 '+pct(totQ/GUESTS,0)+'（参考）')+kpi(label+'平均単価',yen(tot/totQ),'')+kpi('プラン数',arr.length+'種','')+'</div>';
+  h+='<h2 class="sec">'+label+'種別の構成</h2><div class="card"><div class="mini">売上ベース</div>'+stack(arr.map(function(x,i){return {l:x.n,v:x.s,c:COL[i%COL.length]}}))+'<div style="height:12px"></div><div class="mini">出数ベース</div>'+stack(arr.map(function(x,i){return {l:x.n,v:x.q,c:COL[i%COL.length]}}))+'</div>';
+  h+='<div style="height:10px"></div>'+tbl([[label],['出数',1],['出数構成比',1],['売上',1],['売上構成比',1],['平均単価',1],['価格帯',1]],arr.map(function(x){var p=x.pr.slice().sort(function(a,b){return a-b}),lo=p[0],hi=p[p.length-1];return tr([[esc(x.n)],[x.q.toLocaleString('ja-JP'),1],[pct(x.q/totQ),1],[yen(x.s),1],[pct(x.s/tot),1],[yen(x.ap),1],[lo===hi?yen(lo):yen(lo)+'〜'+yen(hi),1]])}))+
+   '<p class="hint">同名プランで単価が2種類あるものは合算しています（価格帯欄参照）。</p>';
+  return h;
+}
+function renderCourse(){$('#s-course').innerHTML=planBlock(ND.course.filter(notNomi),'course',courseS,courseQ,'コース')}
+function renderNomi(){
+  var h=planBlock(ND.course.filter(isNomi),'nomi',nomiS,nomiQ,'飲み放題');
+  var cs=courseS,cq=courseQ;
+  h+='<h2 class="sec">コースとの関係</h2><div class="grid g3">'+kpi('コース＋飲み放題 売上',yen(cs+nomiS),'分析対象売上の '+pct((cs+nomiS)/BASE))+kpi('飲み放題 売上比',pct(nomiS/(cs+nomiS)),'コース＋飲み放題に占める割合')+kpi('飲み放題 出数比',pct(nomiQ/(cq+nomiQ)),'コース＋飲み放題の出数に占める割合')+'</div>'+
+   '<p class="hint">'+(CUR==='napo'?'ナポリマンはワインビュッフェ（ビール付きを含む）を飲み放題として集計。':'CONAは「飲み放題」の名称が付くプラン（ランチアルコール飲み放題を含む）を集計。')+'コース料理に飲み放題が付く場合も、商品分析上は別行のため重複はしません。</p>';
+  $('#s-nomi').innerHTML=h;
+}
+
+/* ---- ⑥ テイクアウト ---- */
+function renderTake(){
+  var T=ND.take.slice().sort(function(a,b){return b.sales-a.sales}),nonCct=T.filter(function(t){return !t.cct}),cct=T.filter(function(t){return t.cct});
+  var nq=sum(nonCct,function(t){return t.qty}),cs=sum(cct,function(t){return t.sales});
+  var pz=T.filter(function(t){return t.name.indexOf('ピザ')>=0&&!t.cct}),ps=sum(pz,function(t){return t.sales}),pq=sum(pz,function(t){return t.qty});
+  var h='<div class="notice np">テイクアウトは分析対象売上から除外しています。ここでは参考として内訳を表示します。出数は「CCT」商品を除いてカウントしています（売上は全商品を含む）。</div>'+
+   '<div class="grid g4">'+kpi('テイクアウト売上',yen(TAKE),'POS売上の '+pct(TAKE/POS))+kpi('出数（CCT除く）',nq.toLocaleString('ja-JP')+'点','ピザ '+pct(pq/nq,0))+
+   kpi('ピザ売上',yen(ps),'テイクアウトの '+pct(ps/TAKE))+kpi('CCT売上',yen(cs),'テイクアウトの '+pct(cs/TAKE)+'（出数は非カウント）')+'</div><h2 class="sec">テイクアウト商品別</h2>';
+  h+=tbl([['商品'],['単価',1],['出数',1],['出数構成比（CCT除く）',1],['売上',1],['売上構成比',1]],T.map(function(t){return tr([[esc(t.name)+(t.cct?' <span class="cct">CCT</span>':'')],[yen(t.price),1],[t.cct?'<span class="mini">対象外（'+t.qty+'）</span>':t.qty.toLocaleString('ja-JP'),1],[t.cct?'-':pct(t.qty/nq),1],[yen(t.sales),1],[pct(t.sales/TAKE),1]])}))+
+   '<p class="hint">CCTは商品名に「CCT」が付く商品として判定しています。</p>';
+  $('#s-take').innerHTML=h;
+}
+
+/* ---- ⑦ ブランド比較 ---- */
+function renderCmp(){
+  var A=agg(ALL.napo),C=agg(ALL.cona);
+  function m(r){var base=r.BASE,fs=r.lunchFood+r.dinnerFood,fq=r.lunchQ+r.dinnerQ;
+    var cat={};r.FOOD.forEach(function(f){cat[f.cat]=(cat[f.cat]||0)+f.ls+f.ds});
+    var alc=sum(r.B.drinks.filter(function(d){return d.cat!=='ソフト・ノンアル'}),function(d){return d.sales});
+    return {pos:r.POS,g:r.GUESTS,ap:r.POS/r.GUESTS,take:r.TAKE/r.POS,other:r.OTHER/r.POS,base:base,
+      lunch:r.lunchFood/base,dinner:r.dinnerFood/base,drink:r.drinkS/base,course:r.courseS/base,nomiB:r.nomiS/base,
+      fdd:r.dinnerFood/(r.dinnerFood+r.drinkS),fd_s:fs/(fs+r.drinkS),fd_q:fq/(fq+r.drinkQ),ld:r.T.lc.sales/r.T.total.sales,lap:r.T.lunch.sales/r.T.lunch.guests,dap2:r.T.dinnerRaw.sales/r.T.dinnerRaw.guests,cafeap:r.T.cafe.guests?r.T.cafe.sales/r.T.cafe.guests:0,ldf:r.lunchFood/(r.lunchFood+r.dinnerFood),
+      alc:alc/r.drinkS,nomiAp:r.nomiS/r.nomiQ,cat:cat,fs:fs,fap:fs/fq,dap:r.drinkS/r.drinkQ,cap:r.courseS/r.courseQ,
+      pm:r.M[2].sales/r.M[1].sales-1,pg:r.M[2].guests/r.M[1].guests-1,mavg:r.POS/3}}
+  var a=m(A),c=m(C);
+  var rows=[['月平均売上',yen(a.mavg),yen(c.mavg)],['客数（3ヶ月）',a.g.toLocaleString('ja-JP')+'人',c.g.toLocaleString('ja-JP')+'人'],['客単価（税抜）',yen(a.ap),yen(c.ap)],['9月 前月比（売上）',(a.pm*100).toFixed(1)+'%',(c.pm*100).toFixed(1)+'%'],['9月 前月比（客数）',(a.pg*100).toFixed(1)+'%',(c.pg*100).toFixed(1)+'%'],
+   ['テイクアウト（売上比）',pct(a.take),pct(c.take)],['お通し・その他（売上比）',pct(a.other),pct(c.other)],
+   ['分析対象売上の構成：コース',pct(a.course),pct(c.course)],['　　　　　　　　：飲み放題',pct(a.nomiB),pct(c.nomiB)],['　　　　　　　　：ディナーフード',pct(a.dinner),pct(c.dinner)],['　　　　　　　　：ランチ',pct(a.lunch),pct(c.lunch)],['　　　　　　　　：ドリンク',pct(a.drink),pct(c.drink)],
+   ['フード:ドリンク（売上・コース＆飲み放題除く）',(a.fd_s*100).toFixed(1)+' : '+((1-a.fd_s)*100).toFixed(1),(c.fd_s*100).toFixed(1)+' : '+((1-c.fd_s)*100).toFixed(1)],
+   ['フード:ドリンク（出数・コース＆飲み放題除く）',(a.fd_q*100).toFixed(1)+' : '+((1-a.fd_q)*100).toFixed(1),(c.fd_q*100).toFixed(1)+' : '+((1-c.fd_q)*100).toFixed(1)],
+   ['ランチ:ディナー（時間帯別POS売上）',(a.ld*100).toFixed(1)+' : '+((1-a.ld)*100).toFixed(1),(c.ld*100).toFixed(1)+' : '+((1-c.ld)*100).toFixed(1)],
+   ['客単価：ランチ（11:30〜15:00）',yen(a.lap),yen(c.lap)],['客単価：ディナー',yen(a.dap2),yen(c.dap2)],['ランチ:ディナー（フードのみ・商品分析）',(a.ldf*100).toFixed(1)+' : '+((1-a.ldf)*100).toFixed(1),(c.ldf*100).toFixed(1)+' : '+((1-c.ldf)*100).toFixed(1)],
+   ['アルコール比率（ドリンク売上）',pct(a.alc),pct(c.alc)],
+   ['FD比率（ディナーフード＋ドリンクのみ・売上）',(a.fdd*100).toFixed(1)+' : '+((1-a.fdd)*100).toFixed(1),(c.fdd*100).toFixed(1)+' : '+((1-c.fdd)*100).toFixed(1)],['平均単価：フード',yen(a.fap),yen(c.fap)],['平均単価：ドリンク',yen(a.dap),yen(c.dap)],['平均単価：コース',yen(a.cap),yen(c.cap)],['平均単価：飲み放題',yen(a.nomiAp),yen(c.nomiAp)]];
+  var h='<div class="notice np">ナポリマン（あざみ野店）とCONA（たまプラーザ店）の2026年7〜9月・税抜。各ブランドとも1店舗のデータです。</div>'+
+   tbl([['指標'],['ナポリマン',1],['CONA',1]],rows.map(function(r){return tr([[r[0]],[r[1],1],[r[2],1]])}));
+  var cats=Object.keys(FCOL0);
+  h+='<h2 class="sec">フードのカテゴリ別構成（ランチ＋ディナー）</h2><div class="tw"><table class="t2"><thead><tr><th>カテゴリ</th><th class="num">ナポリマン</th><th class="num">CONA</th><th class="num">差（ナポリマン−CONA）</th></tr></thead><tbody>'+cats.map(function(k){var x=(a.cat[k]||0)/a.fs,y=(c.cat[k]||0)/c.fs;if(!x&&!y)return '';var d=(x-y)*100;return '<tr><td><span style="color:'+FCOL0[k]+';font-weight:700">●</span> '+k+'</td><td class="num">'+pct(x)+'</td><td class="num">'+pct(y)+'</td><td class="num"><span class="diff '+(d>=0?'p':'m')+'">'+(d>=0?'+':'')+d.toFixed(1)+'pt</span></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<h2 class="sec">ドリンクのカテゴリ別構成</h2><div class="tw"><table class="t2"><thead><tr><th>カテゴリ</th><th class="num">ナポリマン</th><th class="num">CONA</th><th class="num">差</th></tr></thead><tbody>'+Object.keys(DCOL0).map(function(k){var f=function(r){return sum(r.B.drinks.filter(function(d){return d.cat===k}),function(d){return d.sales})/r.drinkS};var x=f(A),y=f(C),d=(x-y)*100;return '<tr><td><span style="color:'+DCOL0[k]+';font-weight:700">●</span> '+k+'</td><td class="num">'+pct(x)+'</td><td class="num">'+pct(y)+'</td><td class="num"><span class="diff '+(d>=0?'p':'m')+'">'+(d>=0?'+':'')+d.toFixed(1)+'pt</span></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p class="hint">カテゴリは商品名から当方で仮分類。CONAのピザにはデザートピザ・ゴルゴンゾーラ メープルシロップ等を含みます。</p>';
+  $('#s-cmp').innerHTML=h;
+}
+
+function notice(){var n=$('#napoNotice');n.innerHTML=ND.store+'｜2026年7月〜9月・税抜。他店舗のデータは含まれません。'}
+function renderAll(){renderSales();renderFD();renderLunch();renderRank();renderCourse();renderNomi();renderTake();renderCmp();notice();
+  $$('#brandSeg button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-b')===CUR)})}
+renderAll();
+$('#brandSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setBrand(b.getAttribute('data-b'));rk.cat='all';rk.type='food';rk.time='all';fdMode='all';renderAll()});
+$('#subnav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  $$('#subnav button').forEach(function(x){x.classList.toggle('active',x===b)});
+  $$('#p-napo .sub').forEach(function(p){p.classList.toggle('active',p.id==='s-'+b.getAttribute('data-s'))});
+});
+})();
+
+</script>
+</body>
+</html>
