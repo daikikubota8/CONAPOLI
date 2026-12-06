@@ -139,6 +139,18 @@ svg text{font-family:inherit}
 .diff.p{color:var(--green)}.diff.m{color:var(--red)}
 @media print{.subnav,.ctrl{display:none!important}.stack{height:24px}}
 
+.setbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:stretch}
+.setbox .it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.setbox .it .t{font-size:12px;color:var(--sub)}
+.setbox .it .v{font-size:22px;font-weight:800;line-height:1.3}
+.setbox .it .s{font-size:11px;color:var(--sub)}
+.setbox .it.tot{background:var(--cream);border-color:#e6cf9a}
+.setbox .it.tot .v{color:var(--red-d)}
+.costmemo{white-space:pre-wrap;min-height:6em;font-size:13.5px;line-height:1.8;outline:none;border-radius:8px;padding:8px 10px;background:#fffdf8;border:1px dashed #e0c98f}
+.costmemo:focus{background:#fff8ea;box-shadow:0 0 0 2px #f0c987}
+.badge2{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;background:#eceae6;color:#5f5850}
+.badge2.ok{background:#d8f0e0;color:#1e6a3f}.badge2.ng{background:#fbdcd6;color:#9f2a15}
+@media print{.costmemo{border:1px solid #ccc;background:#fff}.setbox .it .v{font-size:16px}}
 @media (max-width:640px){
   main{padding:10px}
   .hero .brand{font-size:30px}
@@ -977,6 +989,42 @@ function catOf(n){
   if(/ドリア/.test(n))return 'ドリア・リゾット・ご飯';
   return 'パスタ';
 }
+
+var COSTSRC='たまプラランチ原価（牧田作成・2026年7月）';
+var SET_SP=83,SET_DR=26,SET_ALL=SET_SP+SET_DR;
+var COST={
+ '渡り蟹のトマトクリームパスタ':{c:187,p:1000,tbl:0.296},
+ 'たっぷりしらすとあおさのペペロンチーノ':{c:175,p:1000,tbl:0.284},
+ '青唐辛子とキノコの和風バター醤油パスタ':{c:207,p:1000,tbl:0.316},
+ '鉄板雪山ナポリタン':{c:180,p:1000,tbl:0.289},
+ '極・濃厚海老トマトクリームパスタ':{c:239,p:1200,tbl:0.29,alias:'原価表では「極・濃厚海老クリームパスタ」'},
+ 'チーズたっぷり窯焼きミートグラタンパスタ':{c:263,p:1200,tbl:0.31},
+ 'てりたまチキンドリア':{c:165,p:1000,tbl:0.274}
+};
+var MEMO_KEY='conapoli_costmemo_v1';
+var MEMO_DEF=['【ランチセットの構成】サラダ ＋ パン ＋ ドリンク（メイン料理に付く）','',
+'■ 原価（たまプラランチ原価・牧田作成／2026年7月）','・サラダ：¥44（ミックスサラダ32／CONAドレ7／フライドオニオン5／パプリカパウダー0.5g＝原価未入力）　売価500・原価率8.8%','・パン＆トリュフバター：¥46（パン1個39／トリュフバター5g 7）　売価500・原価率9.2%','・目次の「サラダ＆パン原価」：¥83 ← レシピ2枚の合計（44＋46＝90）と ¥7 差があります。要確認','・ドリンク平均原価：¥26','・セット原価（サラダ＆パン＋ドリンク）：¥83＋¥26＝¥109','・メインの原価率の式：（単品原価＋サラダ＆パン＋ドリンク）÷ 販売価格','','■ 他の資料の値（参考）','・2026年5月 ランチ分析：サラダ¥42（自家製ドレッシング含む）／パン¥80／ドリンク平均 ソフト¥28.2・アルコール¥80（コーヒー¥29、アップルジュース¥39、マンゴージュース¥79）','・2025年8月 原価データ（旧）：セット原価¥205＝生ハムサラダ¥106＋トリュフバターパン¥80＋コーラ¥19／ドリンク平均¥19.7','　ドリンク：コーヒー22・紅茶28・りんご33・オレンジ27・グレープフルーツ24・コーラ19・ジンジャー19・ウーロン2・ジャスミン3・マンゴー39（＋100円）・パイン42（＋100円）・アルコール 追加200円','　ピザ（メインのみ・旧）：マルゲ125・ミックス126・てりちき133・アンブラ143・たらポテ150・イタバジ150・ゴルP167・スモクリ172・バジマス212','','■ 原価が未入力のメニュー','・ピザ全般（上記は2025年8月の旧データのみ）、明太子と大葉のグラタンパスタ、アサリと生海苔のクリームパスタ、ベーコンとモッツァレラの濃縮トマトパスタ 等'].join('\n');
+function loadMemo(){try{var v=localStorage.getItem(MEMO_KEY);return v==null?MEMO_DEF:v}catch(e){return MEMO_DEF}}
+function costBlock(rows){
+  var items=[],cov=0,tq=sum(rows,function(x){return x.q});
+  rows.forEach(function(x){var c=COST[x.n];if(c){var pex=c.p/1.1;items.push({n:x.n,q:x.q,c:c.c,set:c.c+SET_ALL,p:c.p,pex:pex,rt:c.tbl,rex:(c.c+SET_ALL)/pex,alias:c.alias});cov+=x.q}});
+  items.sort(function(a,b){return b.q-a.q});
+  var wc=sum(items,function(x){return x.q*x.set}),wp=sum(items,function(x){return x.q*x.pex}),wr=wp?wc/wp:NaN;
+  var rc=function(r){return '<span class="badge2 '+(r<=0.35?'ok':'ng')+'">'+pct(r)+'</span>'};
+  var h='<h2 class="sec">原価データ（たまプラーザ・ランチ）</h2>';
+  h+='<div class="card"><div class="mini" style="margin-bottom:8px">ランチセット：メイン料理に「サラダ ＋ パン ＋ ドリンク」が付きます（原価は '+esc(COSTSRC)+'）</div>'+
+   '<div class="setbox"><div class="it"><div class="t">サラダ</div><div class="v">¥44</div><div class="s">ミックスサラダ32・CONAドレ7・フライドオニオン5</div></div>'+
+   '<div class="it"><div class="t">パン（トリュフバター付）</div><div class="v">¥46</div><div class="s">パン39・トリュフバター7</div></div>'+
+   '<div class="it"><div class="t">ドリンク（平均）</div><div class="v">¥'+SET_DR+'</div><div class="s">ドリンク平均原価</div></div>'+
+   '<div class="it tot"><div class="t">セット原価（目次の値）</div><div class="v">¥'+SET_ALL+'</div><div class="s">サラダ＆パン ¥'+SET_SP+' ＋ ドリンク ¥'+SET_DR+'</div></div></div>'+
+   '<p class="hint">サラダ¥44＋パン¥46＝¥90 ですが、原価表の目次は「サラダ＆パン原価 ¥83」としています（差 ¥7・要確認）。計算は目次の ¥83 を使用。</p></div>';
+  h+='<div style="height:12px"></div><div class="grid g4">'+kpi('原価判明メニュー',items.length+'品','掲載 '+rows.length+'品のうち')+kpi('出数カバー率',pct(cov/tq),num(cov)+'点／'+num(tq)+'点')+kpi('加重原価率（税抜換算）',pct(wr),'原価判明メニュー・セット込み・出数加重')+kpi('粗利／食（加重・税抜）',yen((wp-wc)/cov),'売価 '+yen(wp/cov)+'−原価 '+yen(wc/cov))+'</div>';
+  h+='<div style="height:12px"></div>'+tbl([['商品'],['出数',1],['単品原価',1],['セット原価',1],['販売価格（税込）',1],['原価率（原価表）',1],['原価率（税抜換算）',1],['粗利／食（税抜換算）',1]],items.map(function(x){
+    return tr([[esc(x.n)+(x.alias?'<div class="mini">'+esc(x.alias)+'</div>':'')],[num(x.q),1],[yen(x.c),1],[yen(x.set),1],[yen(x.p),1],[pct(x.rt),1],[rc(x.rex),1],[yen(x.pex-x.set),1]])}))+
+   '<p class="hint">販売価格は原価表の値（税込1,000円／1,200円）。「税抜換算」は販売価格÷1.1 に対するセット原価の割合です（原価表の原価率は税込価格で割った値）。<span class="badge2 ok">緑</span>は35%以下、<span class="badge2 ng">赤</span>は35%超。出数は9〜11月の POS 値です。</p>';
+  h+='<div style="height:12px"></div><div class="card"><div class="mini" style="margin-bottom:6px">原価メモ（クリックして編集・自動保存）</div><div class="costmemo" contenteditable="true" data-memo="1">'+esc(loadMemo())+'</div></div>';
+  return h;
+}
 var sort='q',view='tama';
 var ST=LX.stores;
 function stTot(st){var m=st.months;return {sales:sum(m,function(x){return x.sales}),groups:sum(m,function(x){return x.groups}),guests:sum(m,function(x){return x.guests})}}
@@ -1021,6 +1069,7 @@ function renderStore(k){
   h+='<h2 class="sec">メニュー別 出数（ランチ）</h2>'+catBlock(rows,Q,S)+sortCtl()+
    tbl([['順位',1],['商品'],['カテゴリ'],['単価',1],['出数',1],['出数構成比（掲載内）',1],['出数構成比（CSV）',1],['売上（推計）',1],['売上構成比（掲載内）',1],['']],srt.map(function(x,i){
     return tr([[i+1,1],[esc(x.n)],['<span style="color:'+(CC[x.c]||'#8a8178')+';font-weight:700">●</span> '+esc(x.c)],[yen(x.p),1],[num(x.q),1],[pct(x.q/Q),1],[pct(x.csv),1],[yen(x.s),1],[pct(x.s/S),1],['<div class="bar" style="width:80px"><i style="width:'+((sort==='q'?x.q:x.s)/mx*100).toFixed(0)+'%"></i></div>']])}).concat([tr([['',1],['<b>合計</b>'],[''],['',1],['<b>'+num(Q)+'</b>',1],['<b>100%</b>',1],['',1],['<b>'+yen(S)+'</b>',1],['<b>100%</b>',1],['']],'background:#faf6ee')]))+'<p class="hint">'+NOTE_MENU+'</p>';
+  if(k==='tama')h+=costBlock(rows);
   return h;
 }
 
@@ -1066,6 +1115,7 @@ function render(){
   $('#lunchxBody').innerHTML=view==='both'?renderBoth():renderStore(view);
   var s=$('#lxSort');if(s)s.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sort=b.getAttribute('data-v');render()});
 }
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-memo')){try{localStorage.setItem(MEMO_KEY,t.innerText.replace(/\n$/,''))}catch(x){}}});
 $('#lxnav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view=b.getAttribute('data-v');render()});
 render();
 })();
